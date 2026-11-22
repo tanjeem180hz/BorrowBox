@@ -78,53 +78,65 @@ public final class SeedData {
     public static List<Product> getInitialProducts() {
         List<Product> list = new ArrayList<>();
         // Near Daffodil Smart City (DSC), Birulia, Savar (approx 23.8759, 90.3198)
-        list.add(new Product(1, 2, "Laptop Charger (Type-C 65W)", "Electronics",
-                "Original 65W fast charger suitable for HP, Dell, and MacBook Air. High quality, tested.",
-                20, PriceUnit.HOUR, "Excellent", true, 23.8762, 90.3201, ""));
+        list.add(new Product(1, 2, "Laptop Charger (Type-C 65W Fast Charger)", "Electronics",
+                "Original 65W GaN fast charger suitable for HP, Dell, and MacBook Air. High quality, tested and ready for lab sessions.",
+                20, PriceUnit.HOUR, "Excellent", true, 23.8768, 90.3204,
+                "Engineering Building AB-4, Lab 402", ""));
 
-        list.add(new Product(2, 2, "Scientific Calculator fx-991ES Plus", "Study",
-                "Permitted in all engineering and lab exams. Dual powered solar and battery.",
-                15, PriceUnit.HOUR, "Excellent", true, 23.8755, 90.3195, ""));
+        list.add(new Product(2, 2, "Casio fx-991EX ClassWiz Scientific Calculator", "Study",
+                "Permitted in all engineering and lab midterm/final exams. High-resolution LCD, dual powered solar and battery.",
+                15, PriceUnit.HOUR, "Excellent", true, 23.8759, 90.3198,
+                "DIU Central Library, 2nd Floor Study Zone", ""));
 
-        list.add(new Product(3, 3, "Fast Charging Power Bank 20,000mAh", "Electronics",
-                "Dual USB output with PD 22.5W fast charging. Fully charged and ready to use.",
-                25, PriceUnit.HOUR, "Good", true, 23.8770, 90.3210, ""));
+        list.add(new Product(3, 3, "Baseus 20,000mAh 65W PD Fast Power Bank", "Electronics",
+                "Dual USB-A and Type-C PD 65W laptop fast charging. Fully charged, charges laptops and phones multiple times.",
+                25, PriceUnit.HOUR, "Good", true, 23.8753, 90.3210,
+                "Roaders Cafe & Food Court Area", ""));
 
-        list.add(new Product(4, 4, "Canon EOS DSLR Camera + 50mm Lens", "Camera",
-                "Great for university club events, convocations, and photography assignments.",
-                100, PriceUnit.DAY, "Excellent", true, 23.8750, 90.3188, ""));
+        list.add(new Product(4, 4, "Canon EOS 200D II DSLR + 50mm f/1.8 Lens", "Camera",
+                "Crystal clear portrait lens, 4K video, dual batteries and 64GB high speed SD card. Perfect for club events and convocation.",
+                120, PriceUnit.DAY, "Excellent", true, 23.8770, 90.3195,
+                "Knowledge Tower, Media & Journalism Lab", ""));
 
-        list.add(new Product(5, 5, "Braided 4K HDMI Cable (2m)", "Accessories",
-                "Perfect for lab room projector presentations and dual monitor setups.",
-                10, PriceUnit.HOUR, "Good", true, 23.8765, 90.3190, ""));
+        list.add(new Product(5, 5, "4K Braided HDMI Cable + Type-C Display Adapter", "Accessories",
+                "2-meter gold-plated nylon braided cable with Type-C to HDMI converter. Essential for presentation slides in lab smartboards.",
+                10, PriceUnit.HOUR, "Good", true, 23.8762, 90.3189,
+                "Faculty of Science & IT (FSIT), Room 603", ""));
 
-        list.add(new Product(6, 2, "Ergonomic Wireless Mouse", "Accessories",
-                "Silent click, 2.4GHz wireless dongle included with fresh AA battery.",
-                10, PriceUnit.HOUR, "Good", true, 23.8758, 90.3205, ""));
+        list.add(new Product(6, 2, "Logitech M331 Silent Ergonomic Wireless Mouse", "Accessories",
+                "90% noise reduction silent click, precision optical tracking with fresh AA battery and 2.4GHz USB nano receiver.",
+                10, PriceUnit.HOUR, "Good", true, 23.8767, 90.3202,
+                "Engineering Building AB-4, 3rd Floor", ""));
 
-        list.add(new Product(7, 3, "Wacom Digital Drawing Tablet", "Study",
-                "Ideal for digital art, UI design sketching, and circuit diagramming.",
-                40, PriceUnit.HOUR, "Excellent", true, 23.8768, 90.3192, ""));
+        list.add(new Product(7, 3, "Wacom One Digital Graphics Drawing Tablet", "Study",
+                "Pressure-sensitive stylus pen, replacement nibs and USB cord included. Ideal for UI/UX wireframing, digital art, and mathematics.",
+                35, PriceUnit.HOUR, "Excellent", true, 23.8769, 90.3205,
+                "Software Engineering Innovation Lab, AB-4", ""));
 
-        list.add(new Product(8, 4, "CSE Lab Coat (Size L)", "Study",
-                "Clean, washed white apron/lab coat ready for physics/chemistry lab examinations.",
-                15, PriceUnit.DAY, "Fair", true, 23.8748, 90.3202, ""));
+        list.add(new Product(8, 4, "White CSE / EEE Lab Apron & Safety Coat (Size L)", "Study",
+                "Neatly washed, ironed cotton laboratory coat with university student ID pocket. Ready for physics/chemistry/hardware lab tests.",
+                15, PriceUnit.DAY, "Fair", true, 23.8785, 90.3175,
+                "Younus Khan Scholars' Garden (YKSG-1)", ""));
 
-        list.add(new Product(9, 5, "Windproof University Umbrella", "Accessories",
-                "Strong compact folding umbrella for monsoon rain between campus gates.",
-                10, PriceUnit.DAY, "Good", true, 23.8772, 90.3185, ""));
+        list.add(new Product(9, 5, "Windproof Dual-Layer Large University Umbrella", "Accessories",
+                "Fiberglass rib reinforced wind-resistant umbrella. Essential for traversing the open campus walkway during sudden rain.",
+                10, PriceUnit.DAY, "Good", true, 23.8756, 90.3193,
+                "Kathal Tola Open Student Lounge", ""));
 
-        list.add(new Product(10, 2, "7-in-1 USB-C Multiport Adapter Hub", "Electronics",
-                "Includes HDMI, 3x USB 3.0, SD card reader, and 100W PD passthrough.",
-                20, PriceUnit.HOUR, "Excellent", true, 23.8752, 90.3215, ""));
+        list.add(new Product(10, 2, "UGREEN 7-in-1 USB-C Multiport Hub & Card Reader", "Electronics",
+                "Aluminum body hub with 4K HDMI, 3x USB 3.0 (5Gbps), SD/TF card slots and 100W Power Delivery pass-through.",
+                20, PriceUnit.HOUR, "Excellent", true, 23.8760, 90.3197,
+                "DIU Central Library, Discussion Room 3", ""));
 
-        list.add(new Product(11, 3, "Wireless Presentation Clicker / Pointer", "Accessories",
-                "Red laser pointer with slide forward/backward controls for final defense presentations.",
-                15, PriceUnit.HOUR, "Excellent", true, 23.8761, 90.3199, ""));
+        list.add(new Product(11, 3, "Logitech R400 Wireless Presentation Clicker & Laser", "Accessories",
+                "Bright red laser pointer with intuitive slideshow controls up to 15m range. Batteries included for project defense.",
+                15, PriceUnit.HOUR, "Excellent", true, 23.8772, 90.3194,
+                "Central Auditorium / Knowledge Tower", ""));
 
-        list.add(new Product(12, 4, "Noise-Cancelling Bluetooth Headset", "Electronics",
-                "Comfortable over-ear headphones with active noise cancellation for library study.",
-                25, PriceUnit.HOUR, "Good", true, 23.8756, 90.3208, ""));
+        list.add(new Product(12, 4, "Sony WH-1000XM4 Noise-Cancelling Headphones", "Electronics",
+                "Industry-leading active noise cancellation with 30-hour battery life. Perfect for deep concentration in noisy study areas.",
+                30, PriceUnit.HOUR, "Good", true, 23.8758, 90.3199,
+                "Central Library Silent Reading Zone", ""));
 
         return list;
     }

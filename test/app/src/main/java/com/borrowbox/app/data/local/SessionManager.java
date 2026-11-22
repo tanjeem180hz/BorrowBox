@@ -18,6 +18,13 @@ public class SessionManager {
     private static final String KEY_AUTO_ACCEPT = "auto_accept_demo";
     private static final String KEY_THEME_MODE = "app_theme_mode";
     private static final String KEY_LANGUAGE = "app_language";
+    private static final String KEY_USER_LOCATION_NAME = "user_location_name";
+    private static final String KEY_USER_LAT = "user_latitude";
+    private static final String KEY_USER_LON = "user_longitude";
+
+    public static final String DEFAULT_LOCATION_NAME = "Daffodil Smart City Campus";
+    public static final double DEFAULT_LAT = 23.8759;
+    public static final double DEFAULT_LON = 90.3198;
 
     public static final int THEME_SYSTEM = 0; // Automatic device theme (Follow System)
     public static final int THEME_LIGHT = 1;  // Explicit Light Mode
@@ -124,5 +131,25 @@ public class SessionManager {
         String lang = getLanguage();
         androidx.core.os.LocaleListCompat locales = androidx.core.os.LocaleListCompat.forLanguageTags(lang);
         AppCompatDelegate.setApplicationLocales(locales);
+    }
+
+    public String getUserLocationName() {
+        return prefs.getString(KEY_USER_LOCATION_NAME, DEFAULT_LOCATION_NAME);
+    }
+
+    public double getUserLatitude() {
+        return Double.longBitsToDouble(prefs.getLong(KEY_USER_LAT, Double.doubleToLongBits(DEFAULT_LAT)));
+    }
+
+    public double getUserLongitude() {
+        return Double.longBitsToDouble(prefs.getLong(KEY_USER_LON, Double.doubleToLongBits(DEFAULT_LON)));
+    }
+
+    public void setUserLocation(String locationName, double latitude, double longitude) {
+        prefs.edit()
+                .putString(KEY_USER_LOCATION_NAME, locationName != null && !locationName.trim().isEmpty() ? locationName.trim() : DEFAULT_LOCATION_NAME)
+                .putLong(KEY_USER_LAT, Double.doubleToLongBits(latitude))
+                .putLong(KEY_USER_LON, Double.doubleToLongBits(longitude))
+                .apply();
     }
 }

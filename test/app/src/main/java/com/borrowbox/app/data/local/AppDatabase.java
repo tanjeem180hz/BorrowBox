@@ -18,7 +18,7 @@ import com.borrowbox.app.util.AppExecutors;
 
 @Database(
         entities = {Student.class, Product.class, Rental.class, Rating.class, Payment.class, ChatMessage.class, Dispute.class},
-        version = 3,
+        version = 4,
         exportSchema = false
 )
 @TypeConverters({Converters.class})
@@ -78,6 +78,8 @@ public abstract class AppDatabase extends RoomDatabase {
                 database.rentalDao().insertAll(SeedData.getInitialRentals());
                 database.chatMessageDao().insertAll(SeedData.getInitialChatMessages());
                 database.disputeDao().insertAll(SeedData.getInitialDisputes());
+            } else {
+                database.productDao().insertAll(SeedData.getInitialProducts());
             }
         });
     }
