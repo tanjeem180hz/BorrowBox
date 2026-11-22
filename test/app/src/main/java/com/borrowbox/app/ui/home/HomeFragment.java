@@ -57,6 +57,24 @@ public class HomeFragment extends Fragment {
         com.borrowbox.app.data.local.SessionManager sessionManager =
                 new com.borrowbox.app.data.local.SessionManager(requireContext());
 
+        // Display current campus location & initialize adapter's reference point
+        binding.tvCampusBadge.setText(sessionManager.getUserLocationName());
+        adapter.setUserLocation(sessionManager.getUserLatitude(), sessionManager.getUserLongitude());
+
+        // Campus Location Picker Dialog
+        binding.layoutCampusLocation.setOnClickListener(v -> {
+            com.borrowbox.app.ui.common.CampusLocationPickerDialog.show(
+                    requireContext(),
+                    sessionManager.getUserLocationName(),
+                    loc -> {
+                        sessionManager.setUserLocation(loc.getName(), loc.getLatitude(), loc.getLongitude());
+                        binding.tvCampusBadge.setText(loc.getName());
+                        adapter.setUserLocation(loc.getLatitude(), loc.getLongitude());
+                        android.widget.Toast.makeText(requireContext(), "Current Location: " + loc.getName(), android.widget.Toast.LENGTH_SHORT).show();
+                    }
+            );
+        });
+
         viewModel.getCurrentUserLive().observe(getViewLifecycleOwner(), student -> {
             if (student != null) {
                 String name = student.getName() != null && !student.getName().trim().isEmpty()
@@ -144,6 +162,14 @@ public class HomeFragment extends Fragment {
         super.onResume();
         if (viewModel != null) {
             viewModel.refreshUser();
+        }
+        if (binding != null && getContext() != null) {
+            com.borrowbox.app.data.local.SessionManager sessionManager =
+                    new com.borrowbox.app.data.local.SessionManager(requireContext());
+            binding.tvCampusBadge.setText(sessionManager.getUserLocationName());
+            if (adapter != null) {
+                adapter.setUserLocation(sessionManager.getUserLatitude(), sessionManager.getUserLongitude());
+            }
         }
     }
 

@@ -26,6 +26,8 @@ public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ProductV
 
     private final OnProductClickListener listener;
     private final OnProductMessageClickListener messageListener;
+    private double userLat = 23.8759;
+    private double userLon = 90.3198;
 
     public ProductAdapter(OnProductClickListener listener) {
         this(listener, null);
@@ -35,6 +37,12 @@ public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ProductV
         super(DIFF_CALLBACK);
         this.listener = listener;
         this.messageListener = messageListener;
+    }
+
+    public void setUserLocation(double lat, double lon) {
+        this.userLat = lat;
+        this.userLon = lon;
+        notifyDataSetChanged();
     }
 
     private static final DiffUtil.ItemCallback<Product> DIFF_CALLBACK = new DiffUtil.ItemCallback<Product>() {
@@ -93,8 +101,15 @@ public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ProductV
             binding.tvPrice.setText(CurrencyUtils.format(product.getPrice()) + unit);
             binding.tvCategory.setText(product.getCategory());
 
-            int pseudoDist = (int) (100 + ((product.getId() * 67) % 450));
-            binding.tvDistance.setText(pseudoDist + "m");
+            float[] distResults = new float[1];
+            android.location.Location.distanceBetween(
+                    userLat, userLon,
+                    product.getLatitude(), product.getLongitude(),
+                    distResults
+            );
+            int distMeters = Math.max(15, Math.round(distResults[0]));
+            String distText = distMeters < 1000 ? distMeters + "m" : String.format(Locale.ROOT, "%.1fkm", distMeters / 1000.0);
+            binding.tvDistance.setText(distText);
 
             double rating = 4.2 + ((product.getId() % 8) / 10.0);
             binding.tvTrustScore.setText(String.format(Locale.ROOT, "★ %.1f", rating));
