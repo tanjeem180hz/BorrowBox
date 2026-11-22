@@ -18,13 +18,18 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 import com.borrowbox.app.R;
+import com.borrowbox.app.data.local.SessionManager;
 import com.borrowbox.app.databinding.DialogGoogleMapLayersBinding;
 import com.borrowbox.app.databinding.FragmentMapBinding;
+import com.borrowbox.app.model.CampusLocation;
+import com.borrowbox.app.ui.common.CampusLocationPickerDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import org.osmdroid.events.MapEventsReceiver;
 import org.osmdroid.events.MapListener;
 import org.osmdroid.events.ScrollEvent;
 import org.osmdroid.events.ZoomEvent;
 import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.overlay.MapEventsOverlay;
 import org.osmdroid.views.overlay.Marker;
 import org.osmdroid.views.overlay.Polyline;
 import org.osmdroid.views.overlay.ScaleBarOverlay;
@@ -78,8 +83,18 @@ public class MapFragment extends Fragment {
         com.borrowbox.app.util.EdgeToEdgeHelper.applyTopCutoutMargin(binding.cardTopSearch);
         com.borrowbox.app.util.EdgeToEdgeHelper.applyBottomCutoutMargin(binding.cardBottomControls);
 
+        SessionManager sessionManager = new SessionManager(requireContext());
+        double initialLat = LAT_MEETING;
+        double initialLon = LON_MEETING;
+        String initialTitle = sessionManager.getUserLocationName();
+
         if (getArguments() != null) {
             rentalId = getArguments().getLong("rental_id", 1L);
+            if (getArguments().containsKey("target_lat") && getArguments().containsKey("target_lon")) {
+                initialLat = getArguments().getDouble("target_lat", LAT_MEETING);
+                initialLon = getArguments().getDouble("target_lon", LON_MEETING);
+                initialTitle = getArguments().getString("target_title", "DIU Campus Pickup Spot");
+            }
         }
 
         // 1. Initialize Google Maps Tile Source
@@ -87,10 +102,28 @@ public class MapFragment extends Fragment {
         binding.mapView.setMultiTouchControls(true);
         binding.mapView.getController().setZoom(17.8);
 
-        GeoPoint meetingPoint = new GeoPoint(LAT_MEETING, LON_MEETING);
+        GeoPoint meetingPoint = new GeoPoint(initialLat, initialLon);
         binding.mapView.getController().setCenter(meetingPoint);
 
-        // 2. Add Two-Finger Rotation & Metric Scale Bar Overlays
+        // 2. Interactive Map Tap / Touch Overlay to Drop Location Marker Anywhere
+        MapEventsReceiver mapEventsReceiver = new MapEventsReceiver() {
+            @Override
+            public boolean singleTapConfirmedHelper(GeoPoint p) {
+                updateMeetingLocation(p, "Custom Campus Point", false);
+                Toast.makeText(requireContext(), "Meeting spot set on map", Toast.LENGTH_SHORT).show();
+                return true;
+            }
+
+            @Override
+            public boolean longPressHelper(GeoPoint p) {
+                updateMeetingLocation(p, "Pinned Campus Location", false);
+                Toast.makeText(requireContext(), "Pinned location updated", Toast.LENGTH_SHORT).show();
+                return true;
+            }
+        };
+        binding.mapView.getOverlays().add(0, new MapEventsOverlay(mapEventsReceiver));
+
+        // 3. Add Two-Finger Rotation & Metric Scale Bar Overlays
         try {
             RotationGestureOverlay rotationGestureOverlay = new RotationGestureOverlay(binding.mapView);
             rotationGestureOverlay.setEnabled(true);
@@ -102,10 +135,28 @@ public class MapFragment extends Fragment {
             binding.mapView.getOverlays().add(scaleBarOverlay);
         } catch (Exception ignored) {}
 
-        // 3. Setup Google Maps Styled Markers & Route
+        // 4. Setup Google Maps Styled Markers & Route
         setupMarkersAndRoute(meetingPoint);
+        if (initialTitle != null && !initialTitle.isEmpty()) {
+            binding.tvSearchTitle.setText(initialTitle);
+            binding.tvPlaceName.setText(initialTitle);
+            if (meetingMarker != null) {
+                meetingMarker.setTitle(initialTitle);
+            }
+        }
 
-        // 4. Track Map Orientation for Dynamic Compass Rotation
+        // 5. Interactive Location Input / Landmark Search Dialog
+        View.OnClickListener openLocationPicker = v -> {
+            CampusLocationPickerDialog.show(requireContext(), binding.tvSearchTitle.getText().toString(), loc -> {
+                GeoPoint pt = new GeoPoint(loc.getLatitude(), loc.getLongitude());
+                updateMeetingLocation(pt, loc.getName(), true);
+                Toast.makeText(requireContext(), "Location set: " + loc.getName(), Toast.LENGTH_SHORT).show();
+            });
+        };
+        binding.cardTopSearch.setOnClickListener(openLocationPicker);
+        binding.btnSearchIcon.setOnClickListener(openLocationPicker);
+
+        // 6. Track Map Orientation for Dynamic Compass Rotation
         binding.mapView.addMapListener(new MapListener() {
             @Override
             public boolean onScroll(ScrollEvent event) {
@@ -120,14 +171,14 @@ public class MapFragment extends Fragment {
             }
         });
 
-        // 5. Compass Button (Re-orient North)
+        // 7. Compass Button (Re-orient North)
         binding.cardCompass.setOnClickListener(v -> {
             binding.mapView.setMapOrientation(0.0f);
             binding.ivCompassNeedle.animate().rotation(0f).setDuration(250).start();
             Toast.makeText(requireContext(), R.string.gmaps_toast_north, Toast.LENGTH_SHORT).show();
         });
 
-        // 6. Google Maps Zoom Controls (+ and -)
+        // 8. Google Maps Zoom Controls (+ and -)
         binding.btnZoomIn.setOnClickListener(v -> {
             binding.mapView.getController().zoomIn();
         });
@@ -136,10 +187,10 @@ public class MapFragment extends Fragment {
             binding.mapView.getController().zoomOut();
         });
 
-        // 7. Layer Switcher Sheet Dialog
+        // 9. Layer Switcher Sheet Dialog
         binding.btnToggleLayer.setOnClickListener(v -> showMapLayerSheet());
 
-        // 8. My Location Re-center Button
+        // 10. My Location Re-center Button
         binding.btnMyLocation.setOnClickListener(v -> {
             if (youMarker != null) {
                 binding.mapView.getController().animateTo(youMarker.getPosition());
@@ -147,7 +198,7 @@ public class MapFragment extends Fragment {
             }
         });
 
-        // 9. Google Maps Action Chips
+        // 11. Google Maps Action Chips
         binding.chipDirections.setOnClickListener(v -> openInGoogleMaps());
         binding.chipStart.setOnClickListener(v -> openInGoogleMaps());
         binding.chipCall.setOnClickListener(v -> {
@@ -163,11 +214,11 @@ public class MapFragment extends Fragment {
             Intent shareIntent = new Intent(Intent.ACTION_SEND);
             shareIntent.setType("text/plain");
             shareIntent.putExtra(Intent.EXTRA_SUBJECT, "BorrowBox Meeting Location");
-            shareIntent.putExtra(Intent.EXTRA_TEXT, "Meeting Point: DIU Knowledge Tower / Library (BorrowBox)\nhttps://maps.google.com/?q=" + LAT_MEETING + "," + LON_MEETING);
+            shareIntent.putExtra(Intent.EXTRA_TEXT, "Meeting Point: " + binding.tvPlaceName.getText().toString() + "\nhttps://maps.google.com/?q=" + meetingPoint.getLatitude() + "," + meetingPoint.getLongitude());
             startActivity(Intent.createChooser(shareIntent, getString(R.string.gmaps_chip_share)));
         });
 
-        // 10. Distance Simulation Button
+        // 12. Distance Simulation Button
         binding.btnSimulateMeeting.setOnClickListener(v -> {
             simulationStep = (simulationStep + 1) % simulatedDistances.length;
             int dist = simulatedDistances[simulationStep];
@@ -176,8 +227,8 @@ public class MapFragment extends Fragment {
 
             // Move borrower marker closer to meeting point
             double factor = (double) dist / 500.0;
-            double currentLat = LAT_MEETING + (0.0035 * factor);
-            double currentLon = LON_MEETING + (0.0035 * factor);
+            double currentLat = meetingPoint.getLatitude() + (0.0035 * factor);
+            double currentLon = meetingPoint.getLongitude() + (0.0035 * factor);
             GeoPoint currentPos = new GeoPoint(currentLat, currentLon);
             youMarker.setPosition(currentPos);
 
@@ -191,20 +242,20 @@ public class MapFragment extends Fragment {
             binding.mapView.invalidate();
         });
 
-        // 11. Proceed to QR Handover Button
+        // 13. Proceed to QR Handover Button
         binding.btnStartHandover.setOnClickListener(v -> {
             Bundle args = new Bundle();
             args.putLong("rental_id", rentalId);
             Navigation.findNavController(view).navigate(R.id.qrHandoverFragment, args);
         });
 
-        // 12. Check Location Permission Gracefully
+        // 14. Check Location Permission Gracefully
         if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION)
                 != PackageManager.PERMISSION_GRANTED) {
             requestPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION);
         }
 
-        updateDistanceDisplay(simulatedDistances[0], simulatedWalkingMinutes[0]);
+        updateMeetingLocation(meetingPoint, initialTitle, false);
     }
 
     private void updateCompassRotation() {
@@ -338,6 +389,49 @@ public class MapFragment extends Fragment {
         pts.add(meetingPoint);
         routeLine.setPoints(pts);
         binding.mapView.getOverlays().add(routeLine);
+    }
+
+    public void updateMeetingLocation(GeoPoint point, String title, boolean animate) {
+        if (point == null || binding == null) return;
+        if (meetingMarker != null) {
+            meetingMarker.setPosition(point);
+            if (title != null && !title.isEmpty()) {
+                meetingMarker.setTitle(title);
+            }
+        }
+        if (title != null && !title.isEmpty()) {
+            binding.tvSearchTitle.setText(title);
+            binding.tvPlaceName.setText(title);
+        }
+
+        if (youMarker != null) {
+            float[] results = new float[1];
+            android.location.Location.distanceBetween(
+                    youMarker.getPosition().getLatitude(), youMarker.getPosition().getLongitude(),
+                    point.getLatitude(), point.getLongitude(),
+                    results
+            );
+            int distMeters = Math.max(15, Math.round(results[0]));
+            int minutesWalk = Math.max(1, (int) Math.ceil(distMeters / 80.0));
+            updateDistanceDisplay(distMeters, minutesWalk);
+
+            if (routeLine != null) {
+                List<GeoPoint> pts = new ArrayList<>();
+                pts.add(youMarker.getPosition());
+                pts.add(point);
+                routeLine.setPoints(pts);
+            }
+        }
+
+        if (animate) {
+            binding.mapView.getController().animateTo(point);
+        }
+        binding.mapView.invalidate();
+
+        try {
+            SessionManager sm = new SessionManager(requireContext());
+            sm.setUserLocation(title, point.getLatitude(), point.getLongitude());
+        } catch (Exception ignored) {}
     }
 
     private void updateDistanceDisplay(int distanceMeters, int minutesWalk) {

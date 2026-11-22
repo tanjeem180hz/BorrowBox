@@ -55,6 +55,35 @@ public class ProductDetailsFragment extends Fragment {
                 binding.tvCondition.setText(product.getCondition() + " condition");
                 binding.tvDescription.setText(product.getDescription());
 
+                // Campus Pickup Location & Real Walking Distance
+                com.borrowbox.app.data.local.SessionManager sessionManager =
+                        new com.borrowbox.app.data.local.SessionManager(requireContext());
+                float[] distResults = new float[1];
+                android.location.Location.distanceBetween(
+                        sessionManager.getUserLatitude(), sessionManager.getUserLongitude(),
+                        product.getLatitude(), product.getLongitude(),
+                        distResults
+                );
+                int distMeters = Math.max(15, Math.round(distResults[0]));
+                int walkMins = Math.max(1, (int) Math.ceil(distMeters / 80.0));
+                String distDisplay = distMeters < 1000
+                        ? distMeters + "m away • ~" + walkMins + " min walk"
+                        : String.format(java.util.Locale.ROOT, "%.1fkm away • ~%d min walk", distMeters / 1000.0, walkMins);
+
+                binding.tvDetailLocationName.setText(product.getLocationName());
+                binding.tvDetailLocationDist.setText(distDisplay);
+
+                View.OnClickListener navigateToMapListener = v -> {
+                    Bundle mapArgs = new Bundle();
+                    mapArgs.putDouble("target_lat", product.getLatitude());
+                    mapArgs.putDouble("target_lon", product.getLongitude());
+                    mapArgs.putString("target_title", product.getLocationName());
+                    mapArgs.putString("target_details", product.getName());
+                    Navigation.findNavController(v).navigate(R.id.nav_map, mapArgs);
+                };
+                binding.btnViewOnMap.setOnClickListener(navigateToMapListener);
+                binding.cardPickupLocation.setOnClickListener(navigateToMapListener);
+
                 if (product.isAvailable()) {
                     binding.dotStatus.setBackgroundResource(R.drawable.dot_green);
                     binding.tvAvailability.setText("Available for borrow");
