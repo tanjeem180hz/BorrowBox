@@ -112,7 +112,18 @@ public class ReportIncidentActivity extends AppCompatActivity {
             Toast.makeText(this, "Evidence photo attached (" + evidencePhotos.size() + "/3)", Toast.LENGTH_SHORT).show();
         });
 
+        // Template chips tap auto-fill
+        findViewById(R.id.chipTplScratched).setOnClickListener(v -> appendDescription("Surface scratched during usage. "));
+        findViewById(R.id.chipTplMissingAcc).setOnClickListener(v -> appendDescription("Missing original power adapter/cable upon return. "));
+        findViewById(R.id.chipTplUnresponsive).setOnClickListener(v -> appendDescription("Unresponsive hardware controls/buttons observed. "));
+
         btnSubmitReport.setOnClickListener(v -> submitIncidentReport());
+    }
+
+    private void appendDescription(String text) {
+        String current = etDescription.getText() != null ? etDescription.getText().toString() : "";
+        etDescription.setText(current + text);
+        etDescription.setSelection(etDescription.getText().length());
     }
 
     private void selectCategoryChip(String category) {

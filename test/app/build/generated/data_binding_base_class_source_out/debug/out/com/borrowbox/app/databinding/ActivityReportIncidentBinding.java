@@ -42,10 +42,22 @@ public final class ActivityReportIncidentBinding implements ViewBinding {
   public final ChipGroup chipGroupCategory;
 
   @NonNull
+  public final ChipGroup chipGroupTemplates;
+
+  @NonNull
   public final Chip chipLostItem;
 
   @NonNull
   public final Chip chipRudeBehaviour;
+
+  @NonNull
+  public final Chip chipTplMissingAcc;
+
+  @NonNull
+  public final Chip chipTplScratched;
+
+  @NonNull
+  public final Chip chipTplUnresponsive;
 
   @NonNull
   public final TextInputEditText etDescription;
@@ -68,19 +80,24 @@ public final class ActivityReportIncidentBinding implements ViewBinding {
   private ActivityReportIncidentBinding(@NonNull CoordinatorLayout rootView,
       @NonNull MaterialButton btnAddEvidencePhoto, @NonNull MaterialButton btnSubmitReport,
       @NonNull Chip chipDamagedGear, @NonNull Chip chipFakeListing,
-      @NonNull ChipGroup chipGroupCategory, @NonNull Chip chipLostItem,
-      @NonNull Chip chipRudeBehaviour, @NonNull TextInputEditText etDescription,
-      @NonNull TextInputEditText etEstimatedLoss, @NonNull ProgressBar progressBarReport,
-      @NonNull RecyclerView rvEvidencePhotos, @NonNull TextInputLayout tilEstimatedLoss,
-      @NonNull MaterialToolbar toolbar) {
+      @NonNull ChipGroup chipGroupCategory, @NonNull ChipGroup chipGroupTemplates,
+      @NonNull Chip chipLostItem, @NonNull Chip chipRudeBehaviour, @NonNull Chip chipTplMissingAcc,
+      @NonNull Chip chipTplScratched, @NonNull Chip chipTplUnresponsive,
+      @NonNull TextInputEditText etDescription, @NonNull TextInputEditText etEstimatedLoss,
+      @NonNull ProgressBar progressBarReport, @NonNull RecyclerView rvEvidencePhotos,
+      @NonNull TextInputLayout tilEstimatedLoss, @NonNull MaterialToolbar toolbar) {
     this.rootView = rootView;
     this.btnAddEvidencePhoto = btnAddEvidencePhoto;
     this.btnSubmitReport = btnSubmitReport;
     this.chipDamagedGear = chipDamagedGear;
     this.chipFakeListing = chipFakeListing;
     this.chipGroupCategory = chipGroupCategory;
+    this.chipGroupTemplates = chipGroupTemplates;
     this.chipLostItem = chipLostItem;
     this.chipRudeBehaviour = chipRudeBehaviour;
+    this.chipTplMissingAcc = chipTplMissingAcc;
+    this.chipTplScratched = chipTplScratched;
+    this.chipTplUnresponsive = chipTplUnresponsive;
     this.etDescription = etDescription;
     this.etEstimatedLoss = etEstimatedLoss;
     this.progressBarReport = progressBarReport;
@@ -146,6 +163,12 @@ public final class ActivityReportIncidentBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.chipGroupTemplates;
+      ChipGroup chipGroupTemplates = ViewBindings.findChildViewById(rootView, id);
+      if (chipGroupTemplates == null) {
+        break missingId;
+      }
+
       id = R.id.chipLostItem;
       Chip chipLostItem = ViewBindings.findChildViewById(rootView, id);
       if (chipLostItem == null) {
@@ -155,6 +178,24 @@ public final class ActivityReportIncidentBinding implements ViewBinding {
       id = R.id.chipRudeBehaviour;
       Chip chipRudeBehaviour = ViewBindings.findChildViewById(rootView, id);
       if (chipRudeBehaviour == null) {
+        break missingId;
+      }
+
+      id = R.id.chipTplMissingAcc;
+      Chip chipTplMissingAcc = ViewBindings.findChildViewById(rootView, id);
+      if (chipTplMissingAcc == null) {
+        break missingId;
+      }
+
+      id = R.id.chipTplScratched;
+      Chip chipTplScratched = ViewBindings.findChildViewById(rootView, id);
+      if (chipTplScratched == null) {
+        break missingId;
+      }
+
+      id = R.id.chipTplUnresponsive;
+      Chip chipTplUnresponsive = ViewBindings.findChildViewById(rootView, id);
+      if (chipTplUnresponsive == null) {
         break missingId;
       }
 
@@ -195,9 +236,10 @@ public final class ActivityReportIncidentBinding implements ViewBinding {
       }
 
       return new ActivityReportIncidentBinding((CoordinatorLayout) rootView, btnAddEvidencePhoto,
-          btnSubmitReport, chipDamagedGear, chipFakeListing, chipGroupCategory, chipLostItem,
-          chipRudeBehaviour, etDescription, etEstimatedLoss, progressBarReport, rvEvidencePhotos,
-          tilEstimatedLoss, toolbar);
+          btnSubmitReport, chipDamagedGear, chipFakeListing, chipGroupCategory, chipGroupTemplates,
+          chipLostItem, chipRudeBehaviour, chipTplMissingAcc, chipTplScratched, chipTplUnresponsive,
+          etDescription, etEstimatedLoss, progressBarReport, rvEvidencePhotos, tilEstimatedLoss,
+          toolbar);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

@@ -3623,12 +3623,16 @@ id chipFilterVerdicts
 id chipGroupCategory
 id chipGroupFilter
 id chipGroupStage
+id chipGroupTemplates
 id chipGroupVerdictAction
 id chipLostItem
 id chipPickup
 id chipResolve
 id chipReturn
 id chipRudeBehaviour
+id chipTplMissingAcc
+id chipTplScratched
+id chipTplUnresponsive
 id chip_1d
 id chip_1h
 id chip_2h

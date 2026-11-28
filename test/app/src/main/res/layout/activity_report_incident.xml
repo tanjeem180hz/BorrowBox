@@ -114,6 +114,45 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Quick Template Chips -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Quick Description Templates"
+                android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupTemplates"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                app:singleSelection="false">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipTplScratched"
+                    style="@style/Widget.Material3.Chip.Suggestion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Item scratched during usage" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipTplMissingAcc"
+                    style="@style/Widget.Material3.Chip.Suggestion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Missing power adapter/cable" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipTplUnresponsive"
+                    style="@style/Widget.Material3.Chip.Suggestion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Unresponsive controls / buttons" />
+
+            </com.google.android.material.chip.ChipGroup>
+
             <!-- Photo Attachments -->
             <TextView
                 android:layout_width="wrap_content"
