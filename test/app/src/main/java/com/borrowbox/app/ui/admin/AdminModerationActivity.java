@@ -81,6 +81,28 @@ public class AdminModerationActivity extends AppCompatActivity {
         sliderTrustPenalty.addOnChangeListener((slider, value, fromUser) ->
                 tvTrustPenaltyLabel.setText("Trust Score Penalty Deduction: -" + (int) value + " pts"));
 
+        // Preset chips tap handlers
+        findViewById(R.id.chipPresetFullRefund).setOnClickListener(v -> {
+            sliderRefundPercent.setValue(100f);
+            sliderTrustPenalty.setValue(0f);
+            switchSuspendAccount.setChecked(false);
+            etAdminNotes.setText("Full security deposit released to borrower. Dispute dismissed without penalty.");
+        });
+
+        findViewById(R.id.chipPreset50Deduct).setOnClickListener(v -> {
+            sliderRefundPercent.setValue(50f);
+            sliderTrustPenalty.setValue(10f);
+            switchSuspendAccount.setChecked(false);
+            etAdminNotes.setText("50% security deposit penalty deducted for minor item damage during rental.");
+        });
+
+        findViewById(R.id.chipPresetForfeit).setOnClickListener(v -> {
+            sliderRefundPercent.setValue(0f);
+            sliderTrustPenalty.setValue(20f);
+            switchSuspendAccount.setChecked(false);
+            etAdminNotes.setText("Deposit forfeited (0% refund) due to unreturned or heavily damaged equipment.");
+        });
+
         btnExecuteVerdict.setOnClickListener(v -> executeAdminVerdict());
     }
 

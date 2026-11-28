@@ -132,6 +132,44 @@
 
                     </com.google.android.material.chip.ChipGroup>
 
+                    <!-- Quick Preset Verdict Chips -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Quick Presets"
+                        android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupPresets"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipPresetFullRefund"
+                            style="@style/Widget.Material3.Chip.Suggestion"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Full Refund (100%)" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipPreset50Deduct"
+                            style="@style/Widget.Material3.Chip.Suggestion"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="50% Deposit Penalty" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipPresetForfeit"
+                            style="@style/Widget.Material3.Chip.Suggestion"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Forfeit Deposit (0%)" />
+
+                    </com.google.android.material.chip.ChipGroup>
+
                     <!-- Deposit Refund Percentage (0% to 100%) -->
                     <TextView
                         android:id="@+id/tvRefundPercentLabel"

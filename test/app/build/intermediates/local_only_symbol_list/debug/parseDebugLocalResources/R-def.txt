@@ -259,11 +259,15 @@ id chipFilterReminders
 id chipFilterVerdicts
 id chipGroupCategory
 id chipGroupFilter
+id chipGroupPresets
 id chipGroupStage
 id chipGroupTemplates
 id chipGroupVerdictAction
 id chipLostItem
 id chipPickup
+id chipPreset50Deduct
+id chipPresetForfeit
+id chipPresetFullRefund
 id chipResolve
 id chipReturn
 id chipRudeBehaviour

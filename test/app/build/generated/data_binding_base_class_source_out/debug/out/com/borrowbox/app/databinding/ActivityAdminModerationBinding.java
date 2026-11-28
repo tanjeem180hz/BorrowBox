@@ -33,7 +33,19 @@ public final class ActivityAdminModerationBinding implements ViewBinding {
   public final Chip chipDismiss;
 
   @NonNull
+  public final ChipGroup chipGroupPresets;
+
+  @NonNull
   public final ChipGroup chipGroupVerdictAction;
+
+  @NonNull
+  public final Chip chipPreset50Deduct;
+
+  @NonNull
+  public final Chip chipPresetForfeit;
+
+  @NonNull
+  public final Chip chipPresetFullRefund;
 
   @NonNull
   public final Chip chipResolve;
@@ -73,7 +85,9 @@ public final class ActivityAdminModerationBinding implements ViewBinding {
 
   private ActivityAdminModerationBinding(@NonNull CoordinatorLayout rootView,
       @NonNull MaterialButton btnExecuteVerdict, @NonNull Chip chipDismiss,
-      @NonNull ChipGroup chipGroupVerdictAction, @NonNull Chip chipResolve,
+      @NonNull ChipGroup chipGroupPresets, @NonNull ChipGroup chipGroupVerdictAction,
+      @NonNull Chip chipPreset50Deduct, @NonNull Chip chipPresetForfeit,
+      @NonNull Chip chipPresetFullRefund, @NonNull Chip chipResolve,
       @NonNull TextInputEditText etAdminNotes, @NonNull Slider sliderRefundPercent,
       @NonNull Slider sliderTrustPenalty, @NonNull MaterialSwitch switchSuspendAccount,
       @NonNull MaterialToolbar toolbar, @NonNull TextView tvAdminDescription,
@@ -83,7 +97,11 @@ public final class ActivityAdminModerationBinding implements ViewBinding {
     this.rootView = rootView;
     this.btnExecuteVerdict = btnExecuteVerdict;
     this.chipDismiss = chipDismiss;
+    this.chipGroupPresets = chipGroupPresets;
     this.chipGroupVerdictAction = chipGroupVerdictAction;
+    this.chipPreset50Deduct = chipPreset50Deduct;
+    this.chipPresetForfeit = chipPresetForfeit;
+    this.chipPresetFullRefund = chipPresetFullRefund;
     this.chipResolve = chipResolve;
     this.etAdminNotes = etAdminNotes;
     this.sliderRefundPercent = sliderRefundPercent;
@@ -137,9 +155,33 @@ public final class ActivityAdminModerationBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.chipGroupPresets;
+      ChipGroup chipGroupPresets = ViewBindings.findChildViewById(rootView, id);
+      if (chipGroupPresets == null) {
+        break missingId;
+      }
+
       id = R.id.chipGroupVerdictAction;
       ChipGroup chipGroupVerdictAction = ViewBindings.findChildViewById(rootView, id);
       if (chipGroupVerdictAction == null) {
+        break missingId;
+      }
+
+      id = R.id.chipPreset50Deduct;
+      Chip chipPreset50Deduct = ViewBindings.findChildViewById(rootView, id);
+      if (chipPreset50Deduct == null) {
+        break missingId;
+      }
+
+      id = R.id.chipPresetForfeit;
+      Chip chipPresetForfeit = ViewBindings.findChildViewById(rootView, id);
+      if (chipPresetForfeit == null) {
+        break missingId;
+      }
+
+      id = R.id.chipPresetFullRefund;
+      Chip chipPresetFullRefund = ViewBindings.findChildViewById(rootView, id);
+      if (chipPresetFullRefund == null) {
         break missingId;
       }
 
@@ -216,7 +258,8 @@ public final class ActivityAdminModerationBinding implements ViewBinding {
       }
 
       return new ActivityAdminModerationBinding((CoordinatorLayout) rootView, btnExecuteVerdict,
-          chipDismiss, chipGroupVerdictAction, chipResolve, etAdminNotes, sliderRefundPercent,
+          chipDismiss, chipGroupPresets, chipGroupVerdictAction, chipPreset50Deduct,
+          chipPresetForfeit, chipPresetFullRefund, chipResolve, etAdminNotes, sliderRefundPercent,
           sliderTrustPenalty, switchSuspendAccount, toolbar, tvAdminDescription,
           tvAdminDisputeTitle, tvAdminReportedUser, tvAdminReporter, tvRefundPercentLabel,
           tvTrustPenaltyLabel);
