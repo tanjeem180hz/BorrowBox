@@ -29,6 +29,66 @@
         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
         android:textColor="?attr/colorPrimary" />
 
+    <!-- Quick Preset Buttons -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Quick Settlement Presets"
+        android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPreset100"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:padding="0dp"
+            android:text="100% Clean"
+            android:textSize="11sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPreset75"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:padding="0dp"
+            android:text="75% Minor"
+            android:textSize="11sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPreset50"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:padding="0dp"
+            android:text="50% Partial"
+            android:textSize="11sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPreset0"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:padding="0dp"
+            android:text="0% Claim"
+            android:textSize="11sp" />
+
+    </LinearLayout>
+
     <!-- Refund Percentage Slider -->
     <TextView
         android:id="@+id/tvSliderLabel"
@@ -42,10 +102,45 @@
         android:id="@+id/sliderDepositRefund"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:stepSize="5"
         android:value="100"
         android:valueFrom="0"
-        android:valueTo="100"
-        android:stepSize="5" />
+        android:valueTo="100" />
+
+    <!-- Breakdown Card -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+        app:cardCornerRadius="10dp"
+        app:cardElevation="0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:id="@+id/tvBreakdownBorrower"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="💸 Refund to Borrower: ৳ 200.00"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="#2E7D32" />
+
+            <TextView
+                android:id="@+id/tvBreakdownOwner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="🛡️ Claim to Owner: ৳ 0.00"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="?attr/colorError" />
+
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     <!-- Action Buttons -->
     <com.google.android.material.button.MaterialButton
@@ -61,7 +156,7 @@
         style="@style/Widget.Material3.Button.TextButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
         android:text="Cancel" />
 
 </LinearLayout>

@@ -3497,6 +3497,10 @@ id btnDeleteNotif
 id btnExecuteVerdict
 id btnFileDamageReport
 id btnMarkAllRead
+id btnPreset0
+id btnPreset100
+id btnPreset50
+id btnPreset75
 id btnSaveCondition
 id btnSettleDeposit
 id btnSubmitReport
@@ -4221,6 +4225,8 @@ id tvAdminDisputeTitle
 id tvAdminReportedUser
 id tvAdminReporter
 id tvAdminVerdict
+id tvBreakdownBorrower
+id tvBreakdownOwner
 id tvCategory
 id tvDepositAmount
 id tvDescription
