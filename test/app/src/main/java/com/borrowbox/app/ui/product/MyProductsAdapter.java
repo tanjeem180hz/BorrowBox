@@ -3,35 +3,32 @@ package com.borrowbox.app.ui.product;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
-import com.borrowbox.app.R;
 import com.borrowbox.app.databinding.ItemMyProductBinding;
 import com.borrowbox.app.model.Product;
-import com.borrowbox.app.util.CurrencyUtils;
 import com.borrowbox.app.util.ProductImageHelper;
 import java.util.ArrayList;
 import java.util.List;
 
 public class MyProductsAdapter extends RecyclerView.Adapter<MyProductsAdapter.ViewHolder> {
 
-    public interface OnMyProductActionListener {
-        void onToggleAvailability(Product product);
-        void onEditProduct(Product product);
+    public interface OnProductActionListener {
+        void onToggleAvailability(Product product, boolean isAvailable);
         void onDeleteProduct(Product product);
+        void onProductClick(Product product);
     }
 
     private final List<Product> products = new ArrayList<>();
-    private final OnMyProductActionListener listener;
+    private final OnProductActionListener listener;
 
-    public MyProductsAdapter(OnMyProductActionListener listener) {
+    public MyProductsAdapter(OnProductActionListener listener) {
         this.listener = listener;
     }
 
     public void setProducts(List<Product> newProducts) {
-        products.clear();
+        this.products.clear();
         if (newProducts != null) {
-            products.addAll(newProducts);
+            this.products.addAll(newProducts);
         }
         notifyDataSetChanged();
     }
@@ -40,13 +37,15 @@ public class MyProductsAdapter extends RecyclerView.Adapter<MyProductsAdapter.Vi
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         ItemMyProductBinding binding = ItemMyProductBinding.inflate(
-                LayoutInflater.from(parent.getContext()), parent, false);
+                LayoutInflater.from(parent.getContext()), parent, false
+        );
         return new ViewHolder(binding);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        holder.bind(products.get(position));
+        Product product = products.get(position);
+        holder.bind(product);
     }
 
     @Override
@@ -63,34 +62,35 @@ public class MyProductsAdapter extends RecyclerView.Adapter<MyProductsAdapter.Vi
         }
 
         void bind(Product product) {
-            binding.tvProductName.setText(product.getName());
-            binding.tvPrice.setText(CurrencyUtils.format(product.getDailyRentalPrice()) + "/day");
-            binding.tvCategoryCondition.setText(product.getCategory() + " • " + product.getCondition() + " condition");
+            binding.tvProductName.setText(product.getProductName());
+            binding.tvCategory.setText(product.getCategory() + " • " + product.getCondition());
 
-            binding.ivProductImage.setImageResource(ProductImageHelper.getDrawableResForProduct(product));
+            String priceText = "৳" + (int) product.getDailyRentalPrice() + "/day (Deposit: ৳" + (int) product.getSecurityDeposit() + ")";
+            binding.tvProductPrice.setText(priceText);
 
-            if (product.isAvailable()) {
-                binding.tvStatusBadge.setText("Available");
-                binding.tvStatusBadge.setBackgroundResource(R.drawable.badge_pill_available);
-                binding.tvStatusBadge.setTextColor(ContextCompat.getColor(binding.getRoot().getContext(), R.color.success));
-                binding.btnToggleAvailability.setText("Mark as Rented");
-            } else {
-                binding.tvStatusBadge.setText("Currently Rented");
-                binding.tvStatusBadge.setBackgroundResource(R.drawable.badge_pill_rented);
-                binding.tvStatusBadge.setTextColor(ContextCompat.getColor(binding.getRoot().getContext(), R.color.muted));
-                binding.btnToggleAvailability.setText("Mark as Available");
-            }
+            int resId = ProductImageHelper.getDrawableResByName(product.getProductName(), product.getCategory());
+            binding.imgProduct.setImageResource(resId);
 
-            binding.btnToggleAvailability.setOnClickListener(v -> {
-                if (listener != null) listener.onToggleAvailability(product);
+            binding.switchAvailability.setOnCheckedChangeListener(null);
+            binding.switchAvailability.setChecked(product.isAvailable());
+            binding.tvStatusLabel.setText(product.isAvailable() ? "Available for borrowing" : "Currently Unavailable");
+
+            binding.switchAvailability.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (listener != null) {
+                    listener.onToggleAvailability(product, isChecked);
+                }
             });
 
-            binding.btnEditProduct.setOnClickListener(v -> {
-                if (listener != null) listener.onEditProduct(product);
+            binding.btnDelete.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onDeleteProduct(product);
+                }
             });
 
-            binding.btnDeleteProduct.setOnClickListener(v -> {
-                if (listener != null) listener.onDeleteProduct(product);
+            binding.getRoot().setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onProductClick(product);
+                }
             });
         }
     }

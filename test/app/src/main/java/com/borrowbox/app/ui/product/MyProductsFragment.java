@@ -1,27 +1,31 @@
 package com.borrowbox.app.ui.product;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import com.borrowbox.app.R;
 import com.borrowbox.app.data.local.SessionManager;
 import com.borrowbox.app.data.repository.ProductRepository;
 import com.borrowbox.app.data.repository.RepositoryProvider;
 import com.borrowbox.app.databinding.FragmentMyProductsBinding;
 import com.borrowbox.app.model.Product;
+import com.borrowbox.app.util.EdgeToEdgeHelper;
 import com.google.android.material.snackbar.Snackbar;
+import java.util.ArrayList;
+import java.util.List;
 
-public class MyProductsFragment extends Fragment implements MyProductsAdapter.OnMyProductActionListener {
+public class MyProductsFragment extends Fragment implements MyProductsAdapter.OnProductActionListener {
 
     private FragmentMyProductsBinding binding;
-    private ProductRepository productRepository;
     private MyProductsAdapter adapter;
+    private ProductRepository productRepository;
+    private long currentUserId = 1L;
 
     @Nullable
     @Override
@@ -35,60 +39,73 @@ public class MyProductsFragment extends Fragment implements MyProductsAdapter.On
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        productRepository = RepositoryProvider.getInstance(requireContext()).getProductRepository();
-        SessionManager sessionManager = new SessionManager(requireContext());
-        long loggedInUserId = sessionManager.getLoggedInUserId();
+        EdgeToEdgeHelper.applyTopCutout(binding.getRoot());
 
-        adapter = new MyProductsAdapter(this);
-        binding.rvMyProducts.setAdapter(adapter);
+        SessionManager sessionManager = new SessionManager(requireContext());
+        currentUserId = sessionManager.getLoggedInUserId();
+
+        productRepository = RepositoryProvider.getInstance(requireContext()).getProductRepository();
+
+        setupRecyclerView();
 
         binding.btnBack.setOnClickListener(v -> Navigation.findNavController(v).navigateUp());
 
-        binding.fabAddProduct.setOnClickListener(v -> {
-            Intent intent = new Intent(requireContext(), AddProductActivity.class);
-            startActivity(intent);
-        });
+        binding.btnAddProduct.setOnClickListener(v -> navigateToAddProduct());
+        binding.btnEmptyAddProduct.setOnClickListener(v -> navigateToAddProduct());
 
-        productRepository.getProductsByOwnerLive(loggedInUserId).observe(getViewLifecycleOwner(), products -> {
-            if (products == null || products.isEmpty()) {
-                binding.layoutEmptyState.setVisibility(View.VISIBLE);
+        loadMyProducts();
+    }
+
+    private void setupRecyclerView() {
+        adapter = new MyProductsAdapter(this);
+        binding.rvMyProducts.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.rvMyProducts.setAdapter(adapter);
+    }
+
+    private void loadMyProducts() {
+        productRepository.getProductsByOwnerLive(currentUserId).observe(getViewLifecycleOwner(), myProducts -> {
+            if (myProducts == null || myProducts.isEmpty()) {
                 binding.rvMyProducts.setVisibility(View.GONE);
+                binding.layoutEmptyState.setVisibility(View.VISIBLE);
             } else {
-                binding.layoutEmptyState.setVisibility(View.GONE);
                 binding.rvMyProducts.setVisibility(View.VISIBLE);
-                adapter.setProducts(products);
+                binding.layoutEmptyState.setVisibility(View.GONE);
+                adapter.setProducts(myProducts);
             }
         });
     }
 
-    @Override
-    public void onToggleAvailability(Product product) {
-        boolean newStatus = !product.isAvailable();
-        product.setAvailable(newStatus);
-        productRepository.updateProduct(product);
-
-        String message = newStatus ? "Product marked as Available" : "Product marked as Rented";
-        Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_SHORT).show();
+    private void navigateToAddProduct() {
+        if (getView() != null) {
+            Navigation.findNavController(getView()).navigate(R.id.addEditProductFragment);
+        }
     }
 
     @Override
-    public void onEditProduct(Product product) {
-        Intent intent = new Intent(requireContext(), EditProductActivity.class);
-        intent.putExtra("product_id", product.getId());
-        startActivity(intent);
+    public void onToggleAvailability(Product product, boolean isAvailable) {
+        product.setAvailable(isAvailable);
+        productRepository.updateProduct(product);
+        if (getView() != null) {
+            String statusMsg = isAvailable ? "Listing marked as Available" : "Listing marked as Unavailable";
+            Snackbar.make(getView(), statusMsg, Snackbar.LENGTH_SHORT).show();
+        }
     }
 
     @Override
     public void onDeleteProduct(Product product) {
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Delete Listing")
-                .setMessage("Are you sure you want to remove '" + product.getName() + "' from your rental catalog?")
-                .setPositiveButton("Delete", (dialog, which) -> {
-                    productRepository.deleteProduct(product);
-                    Snackbar.make(binding.getRoot(), "Product removed from catalog", Snackbar.LENGTH_SHORT).show();
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+        productRepository.deleteProduct(product);
+        if (getView() != null) {
+            Snackbar.make(getView(), "Product listing deleted", Snackbar.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    public void onProductClick(Product product) {
+        if (getView() != null && product != null) {
+            Bundle args = new Bundle();
+            args.putLong("product_id", product.getId());
+            Navigation.findNavController(getView()).navigate(R.id.productDetailsFragment, args);
+        }
     }
 
     @Override

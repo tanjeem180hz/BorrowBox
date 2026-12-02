@@ -3488,9 +3488,13 @@ id bounceBoth
 id bounceEnd
 id bounceStart
 id btnAddEvidencePhoto
+id btnAddProduct
+id btnBack
 id btnCapturePhoto
 id btnConfirmCleanReturn
+id btnDelete
 id btnDeleteNotif
+id btnEmptyAddProduct
 id btnExecuteVerdict
 id btnFileDamageReport
 id btnMarkAllRead
@@ -3515,9 +3519,7 @@ id btn_chip_admin
 id btn_chip_sabbir
 id btn_chip_tanjeem
 id btn_confirm_return
-id btn_delete_product
 id btn_dismiss_dispute
-id btn_edit_product
 id btn_emoji
 id btn_info
 id btn_language_toggle
@@ -3555,7 +3557,6 @@ id btn_skip
 id btn_start_handover
 id btn_submit_rating
 id btn_switch_student
-id btn_toggle_availability
 id btn_toggle_layer
 id btn_toggle_product_status
 id btn_toggle_suspend
@@ -3717,7 +3718,6 @@ id disableIntraAutoTransition
 id disablePostScroll
 id disableScroll
 id disjoint
-id divider_card
 id divider_header
 id divider_input
 id divider_meta
@@ -3775,7 +3775,6 @@ id exitUntilCollapsed
 id expand_activities_button
 id expanded_menu
 id fabFlash
-id fab_add_product
 id fab_emergency
 id fade
 id fill
@@ -3822,6 +3821,7 @@ id ifRoom
 id ignore
 id ignoreRequest
 id image
+id imgProduct
 id img_check
 id img_hero
 id img_logo
@@ -3854,11 +3854,11 @@ id ivThumb
 id iv_captured_preview
 id iv_compass_needle
 id iv_product_hero
-id iv_product_image
 id jumpToEnd
 id jumpToStart
 id labeled
 id layout
+id layoutEmptyState
 id layout_active_peers
 id layout_admin_header
 id layout_badges
@@ -4074,9 +4074,9 @@ id row_late_fee
 id rtl
 id rvCapturedPhotos
 id rvEvidencePhotos
+id rvMyProducts
 id rvNotifications
 id rv_admin_items
-id rv_my_products
 id save_non_transition_alpha
 id save_overlay_view
 id sawtooth
@@ -4153,6 +4153,7 @@ id stretch
 id submenuarrow
 id submit_area
 id supportScrollUp
+id switchAvailability
 id switchSuspendAccount
 id switch_auto_accept
 id switch_notifications
@@ -4245,9 +4246,12 @@ id tvPostMeta
 id tvPostNotes
 id tvPreMeta
 id tvPreNotes
+id tvProductName
+id tvProductPrice
 id tvRefundPercentLabel
 id tvReportId
 id tvReportStatusPill
+id tvStatusLabel
 id tvStep1Text
 id tvStep2Text
 id tvStep3Text
@@ -4271,7 +4275,6 @@ id tv_call_name
 id tv_call_status
 id tv_campus_badge
 id tv_category
-id tv_category_condition
 id tv_checklist_header
 id tv_chips_title
 id tv_condition
