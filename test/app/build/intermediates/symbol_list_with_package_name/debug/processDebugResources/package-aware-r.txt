@@ -3503,6 +3503,7 @@ id btn_action_mic
 id btn_action_more
 id btn_add_product
 id btn_admin_logout
+id btn_apply_filters
 id btn_audio_call
 id btn_back
 id btn_call_end
@@ -3539,6 +3540,7 @@ id btn_refund_borrower
 id btn_register
 id btn_reject
 id btn_request_rental
+id btn_reset_filters
 id btn_reset_trust
 id btn_sample_photo
 id btn_save_product
@@ -3642,9 +3644,14 @@ id chip_calculator
 id chip_call
 id chip_camera
 id chip_charger
+id chip_condition_any
+id chip_condition_excellent
+id chip_condition_fair
+id chip_condition_good
 id chip_directions
 id chip_electronics
 id chip_group_categories
+id chip_group_condition
 id chip_group_duration
 id chip_group_emergency
 id chip_group_feedback
@@ -3752,7 +3759,9 @@ id et_daily_price
 id et_department
 id et_description
 id et_email
+id et_max_price
 id et_messenger_prompt
+id et_min_price
 id et_name
 id et_password
 id et_phone
@@ -4034,6 +4043,9 @@ id rb_cash
 id rb_lang_bn
 id rb_lang_en
 id rb_nagad
+id rb_sort_newest
+id rb_sort_price_high
+id rb_sort_price_low
 id rb_theme_dark
 id rb_theme_light
 id rb_theme_system
@@ -4049,6 +4061,7 @@ id report_drawn
 id returnFragment
 id reverseSawtooth
 id rg_language
+id rg_sort
 id rg_theme
 id right
 id rightToLeft
@@ -4185,6 +4198,8 @@ id til_daily_price
 id til_department
 id til_description
 id til_email
+id til_max_price
+id til_min_price
 id til_name
 id til_password
 id til_phone
@@ -4552,6 +4567,7 @@ layout design_text_input_end_icon
 layout design_text_input_start_icon
 layout dialog_google_map_layers
 layout dialog_messenger_call
+layout dialog_product_filter
 layout fragment_add_edit_product
 layout fragment_admin_dashboard
 layout fragment_emergency
