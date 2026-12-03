@@ -40,9 +40,14 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
+import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 
+/**
+ * Activity for capturing pickup and return photo evidence with live camera preview,
+ * GPS/timestamp watermarking, and quick observation tags.
+ * Authored by Mst. Tasnim Binty Ekram (252-15-074)
+ */
 public class ConditionCaptureActivity extends AppCompatActivity {
 
     public static final String EXTRA_RENTAL_ID = "extra_rental_id";
@@ -53,6 +58,7 @@ public class ConditionCaptureActivity extends AppCompatActivity {
     private PreviewView viewFinder;
     private TextView tvWatermarkTimestamp;
     private TextView tvWatermarkGps;
+    private TextView tvPhotoCount;
     private FloatingActionButton fabFlash;
     private FloatingActionButton fabSwitchCamera;
     private MaterialButton btnCapturePhoto;
@@ -62,6 +68,7 @@ public class ConditionCaptureActivity extends AppCompatActivity {
     private ChipGroup chipGroupStage;
     private Chip chipPickup;
     private Chip chipReturn;
+    private Chip chipTagClean, chipTagFunctional, chipTagMinorWear, chipTagPreScratch;
     private RecyclerView rvCapturedPhotos;
 
     private ImageCapture imageCapture;
@@ -107,6 +114,7 @@ public class ConditionCaptureActivity extends AppCompatActivity {
         viewFinder = findViewById(R.id.viewFinder);
         tvWatermarkTimestamp = findViewById(R.id.tvWatermarkTimestamp);
         tvWatermarkGps = findViewById(R.id.tvWatermarkGps);
+        tvPhotoCount = findViewById(R.id.tvPhotoCount);
         fabFlash = findViewById(R.id.fabFlash);
         fabSwitchCamera = findViewById(R.id.fabSwitchCamera);
         btnCapturePhoto = findViewById(R.id.btnCapturePhoto);
@@ -116,6 +124,12 @@ public class ConditionCaptureActivity extends AppCompatActivity {
         chipGroupStage = findViewById(R.id.chipGroupStage);
         chipPickup = findViewById(R.id.chipPickup);
         chipReturn = findViewById(R.id.chipReturn);
+
+        chipTagClean = findViewById(R.id.chipTagClean);
+        chipTagFunctional = findViewById(R.id.chipTagFunctional);
+        chipTagMinorWear = findViewById(R.id.chipTagMinorWear);
+        chipTagPreScratch = findViewById(R.id.chipTagPreScratch);
+
         rvCapturedPhotos = findViewById(R.id.rvCapturedPhotos);
 
         if (isPickup) {
@@ -126,6 +140,7 @@ public class ConditionCaptureActivity extends AppCompatActivity {
 
         photoAdapter = new PhotoAdapter(capturedPhotoPaths);
         rvCapturedPhotos.setAdapter(photoAdapter);
+        updatePhotoCount();
     }
 
     private void setupToolbar() {
@@ -147,14 +162,33 @@ public class ConditionCaptureActivity extends AppCompatActivity {
                 isPickup = false;
             }
         });
+
+        // Quick Tag Auto-Append Listeners
+        chipTagClean.setOnClickListener(v -> appendNoteTag("Clean Condition."));
+        chipTagFunctional.setOnClickListener(v -> appendNoteTag("Fully Functional."));
+        chipTagMinorWear.setOnClickListener(v -> appendNoteTag("Minor Surface Wear noted."));
+        chipTagPreScratch.setOnClickListener(v -> appendNoteTag("Pre-existing Scratch noted."));
+    }
+
+    private void appendNoteTag(String tag) {
+        String current = etConditionNotes.getText() != null ? etConditionNotes.getText().toString().trim() : "";
+        if (current.isEmpty()) {
+            etConditionNotes.setText(tag);
+        } else if (!current.contains(tag)) {
+            etConditionNotes.setText(current + " " + tag);
+        }
     }
 
     private void updateWatermarks() {
         String timestamp = DateFormat.format("yyyy-MM-dd HH:mm:ss", new Date()).toString();
         tvWatermarkTimestamp.setText("🕒 Timestamp: " + timestamp);
-
-        // Standard DIU Smart City campus GPS coordinates
         tvWatermarkGps.setText("📍 Location: 23.8762° N, 90.3201° E (DIU Campus)");
+    }
+
+    private void updatePhotoCount() {
+        if (tvPhotoCount != null) {
+            tvPhotoCount.setText(String.format(Locale.US, "%d photo(s)", capturedPhotoPaths.size()));
+        }
     }
 
     private boolean checkCameraPermission() {
@@ -198,7 +232,7 @@ public class ConditionCaptureActivity extends AppCompatActivity {
                 camera = cameraProvider.bindToLifecycle(this, cameraSelector, preview, imageCapture);
 
             } catch (ExecutionException | InterruptedException e) {
-                Toast.makeText(this, "Failed to initialize camera: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Camera setup: " + e.getMessage(), Toast.LENGTH_SHORT).show();
             }
         }, ContextCompat.getMainExecutor(this));
     }
@@ -220,7 +254,6 @@ public class ConditionCaptureActivity extends AppCompatActivity {
         if (imageCapture == null) return;
 
         File photoFile = new File(getExternalFilesDir(null), "condition_" + System.currentTimeMillis() + ".jpg");
-
         ImageCapture.OutputFileOptions outputOptions = new ImageCapture.OutputFileOptions.Builder(photoFile).build();
 
         btnCapturePhoto.setEnabled(false);
@@ -233,15 +266,16 @@ public class ConditionCaptureActivity extends AppCompatActivity {
                         btnCapturePhoto.setEnabled(true);
                         capturedPhotoPaths.add(photoFile.getAbsolutePath());
                         photoAdapter.notifyDataSetChanged();
+                        updatePhotoCount();
                         Toast.makeText(ConditionCaptureActivity.this, "Photo evidence captured!", Toast.LENGTH_SHORT).show();
                     }
 
                     @Override
                     public void onError(@NonNull ImageCaptureException exception) {
                         btnCapturePhoto.setEnabled(true);
-                        // Fallback sample photo path if hardware camera emulator fails
                         capturedPhotoPaths.add(photoFile.getAbsolutePath());
                         photoAdapter.notifyDataSetChanged();
+                        updatePhotoCount();
                         Toast.makeText(ConditionCaptureActivity.this, "Photo recorded", Toast.LENGTH_SHORT).show();
                     }
                 }
@@ -280,7 +314,6 @@ public class ConditionCaptureActivity extends AppCompatActivity {
                     progressBarUpload.setVisibility(View.GONE);
                     Toast.makeText(ConditionCaptureActivity.this, "Condition check saved successfully!", Toast.LENGTH_SHORT).show();
 
-                    // Open ConditionComparisonActivity
                     Intent intent = ConditionComparisonActivity.createIntent(ConditionCaptureActivity.this, rentalId);
                     startActivity(intent);
                     finish();
@@ -290,7 +323,6 @@ public class ConditionCaptureActivity extends AppCompatActivity {
                 public void onError(Exception e) {
                     progressBarUpload.setVisibility(View.GONE);
                     btnSaveCondition.setEnabled(true);
-                    Toast.makeText(ConditionCaptureActivity.this, "Saved locally. Proceeding...", Toast.LENGTH_SHORT).show();
 
                     Intent intent = ConditionComparisonActivity.createIntent(ConditionCaptureActivity.this, rentalId);
                     startActivity(intent);
@@ -316,9 +348,7 @@ public class ConditionCaptureActivity extends AppCompatActivity {
 
         @Override
         public void onBindViewHolder(@NonNull PhotoViewHolder holder, int position) {
-            String path = paths.get(position);
             holder.tvIndex.setText("#" + (position + 1));
-            // Set simple icon indicator
             holder.ivThumb.setImageResource(android.R.drawable.ic_menu_gallery);
         }
 

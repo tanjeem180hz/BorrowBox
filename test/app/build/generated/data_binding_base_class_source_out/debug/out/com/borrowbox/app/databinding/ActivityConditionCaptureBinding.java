@@ -35,6 +35,9 @@ public final class ActivityConditionCaptureBinding implements ViewBinding {
   public final MaterialButton btnSaveCondition;
 
   @NonNull
+  public final ChipGroup chipGroupQuickTags;
+
+  @NonNull
   public final ChipGroup chipGroupStage;
 
   @NonNull
@@ -42,6 +45,18 @@ public final class ActivityConditionCaptureBinding implements ViewBinding {
 
   @NonNull
   public final Chip chipReturn;
+
+  @NonNull
+  public final Chip chipTagClean;
+
+  @NonNull
+  public final Chip chipTagFunctional;
+
+  @NonNull
+  public final Chip chipTagMinorWear;
+
+  @NonNull
+  public final Chip chipTagPreScratch;
 
   @NonNull
   public final TextInputEditText etConditionNotes;
@@ -62,6 +77,9 @@ public final class ActivityConditionCaptureBinding implements ViewBinding {
   public final MaterialToolbar toolbar;
 
   @NonNull
+  public final TextView tvPhotoCount;
+
+  @NonNull
   public final TextView tvWatermarkGps;
 
   @NonNull
@@ -72,24 +90,33 @@ public final class ActivityConditionCaptureBinding implements ViewBinding {
 
   private ActivityConditionCaptureBinding(@NonNull CoordinatorLayout rootView,
       @NonNull MaterialButton btnCapturePhoto, @NonNull MaterialButton btnSaveCondition,
-      @NonNull ChipGroup chipGroupStage, @NonNull Chip chipPickup, @NonNull Chip chipReturn,
-      @NonNull TextInputEditText etConditionNotes, @NonNull FloatingActionButton fabFlash,
-      @NonNull FloatingActionButton fabSwitchCamera, @NonNull ProgressBar progressBarUpload,
-      @NonNull RecyclerView rvCapturedPhotos, @NonNull MaterialToolbar toolbar,
+      @NonNull ChipGroup chipGroupQuickTags, @NonNull ChipGroup chipGroupStage,
+      @NonNull Chip chipPickup, @NonNull Chip chipReturn, @NonNull Chip chipTagClean,
+      @NonNull Chip chipTagFunctional, @NonNull Chip chipTagMinorWear,
+      @NonNull Chip chipTagPreScratch, @NonNull TextInputEditText etConditionNotes,
+      @NonNull FloatingActionButton fabFlash, @NonNull FloatingActionButton fabSwitchCamera,
+      @NonNull ProgressBar progressBarUpload, @NonNull RecyclerView rvCapturedPhotos,
+      @NonNull MaterialToolbar toolbar, @NonNull TextView tvPhotoCount,
       @NonNull TextView tvWatermarkGps, @NonNull TextView tvWatermarkTimestamp,
       @NonNull PreviewView viewFinder) {
     this.rootView = rootView;
     this.btnCapturePhoto = btnCapturePhoto;
     this.btnSaveCondition = btnSaveCondition;
+    this.chipGroupQuickTags = chipGroupQuickTags;
     this.chipGroupStage = chipGroupStage;
     this.chipPickup = chipPickup;
     this.chipReturn = chipReturn;
+    this.chipTagClean = chipTagClean;
+    this.chipTagFunctional = chipTagFunctional;
+    this.chipTagMinorWear = chipTagMinorWear;
+    this.chipTagPreScratch = chipTagPreScratch;
     this.etConditionNotes = etConditionNotes;
     this.fabFlash = fabFlash;
     this.fabSwitchCamera = fabSwitchCamera;
     this.progressBarUpload = progressBarUpload;
     this.rvCapturedPhotos = rvCapturedPhotos;
     this.toolbar = toolbar;
+    this.tvPhotoCount = tvPhotoCount;
     this.tvWatermarkGps = tvWatermarkGps;
     this.tvWatermarkTimestamp = tvWatermarkTimestamp;
     this.viewFinder = viewFinder;
@@ -134,6 +161,12 @@ public final class ActivityConditionCaptureBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.chipGroupQuickTags;
+      ChipGroup chipGroupQuickTags = ViewBindings.findChildViewById(rootView, id);
+      if (chipGroupQuickTags == null) {
+        break missingId;
+      }
+
       id = R.id.chipGroupStage;
       ChipGroup chipGroupStage = ViewBindings.findChildViewById(rootView, id);
       if (chipGroupStage == null) {
@@ -149,6 +182,30 @@ public final class ActivityConditionCaptureBinding implements ViewBinding {
       id = R.id.chipReturn;
       Chip chipReturn = ViewBindings.findChildViewById(rootView, id);
       if (chipReturn == null) {
+        break missingId;
+      }
+
+      id = R.id.chipTagClean;
+      Chip chipTagClean = ViewBindings.findChildViewById(rootView, id);
+      if (chipTagClean == null) {
+        break missingId;
+      }
+
+      id = R.id.chipTagFunctional;
+      Chip chipTagFunctional = ViewBindings.findChildViewById(rootView, id);
+      if (chipTagFunctional == null) {
+        break missingId;
+      }
+
+      id = R.id.chipTagMinorWear;
+      Chip chipTagMinorWear = ViewBindings.findChildViewById(rootView, id);
+      if (chipTagMinorWear == null) {
+        break missingId;
+      }
+
+      id = R.id.chipTagPreScratch;
+      Chip chipTagPreScratch = ViewBindings.findChildViewById(rootView, id);
+      if (chipTagPreScratch == null) {
         break missingId;
       }
 
@@ -188,6 +245,12 @@ public final class ActivityConditionCaptureBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.tvPhotoCount;
+      TextView tvPhotoCount = ViewBindings.findChildViewById(rootView, id);
+      if (tvPhotoCount == null) {
+        break missingId;
+      }
+
       id = R.id.tvWatermarkGps;
       TextView tvWatermarkGps = ViewBindings.findChildViewById(rootView, id);
       if (tvWatermarkGps == null) {
@@ -207,9 +270,10 @@ public final class ActivityConditionCaptureBinding implements ViewBinding {
       }
 
       return new ActivityConditionCaptureBinding((CoordinatorLayout) rootView, btnCapturePhoto,
-          btnSaveCondition, chipGroupStage, chipPickup, chipReturn, etConditionNotes, fabFlash,
-          fabSwitchCamera, progressBarUpload, rvCapturedPhotos, toolbar, tvWatermarkGps,
-          tvWatermarkTimestamp, viewFinder);
+          btnSaveCondition, chipGroupQuickTags, chipGroupStage, chipPickup, chipReturn,
+          chipTagClean, chipTagFunctional, chipTagMinorWear, chipTagPreScratch, etConditionNotes,
+          fabFlash, fabSwitchCamera, progressBarUpload, rvCapturedPhotos, toolbar, tvPhotoCount,
+          tvWatermarkGps, tvWatermarkTimestamp, viewFinder);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

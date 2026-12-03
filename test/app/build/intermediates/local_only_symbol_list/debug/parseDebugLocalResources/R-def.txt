@@ -264,6 +264,7 @@ id chipFilterVerdicts
 id chipGroupCategory
 id chipGroupFilter
 id chipGroupPresets
+id chipGroupQuickTags
 id chipGroupStage
 id chipGroupTemplates
 id chipGroupVerdictAction
@@ -275,6 +276,10 @@ id chipPresetFullRefund
 id chipResolve
 id chipReturn
 id chipRudeBehaviour
+id chipTagClean
+id chipTagFunctional
+id chipTagMinorWear
+id chipTagPreScratch
 id chipTplMissingAcc
 id chipTplScratched
 id chipTplUnresponsive
@@ -489,6 +494,7 @@ id tvIndex
 id tvNotifBody
 id tvNotifTime
 id tvNotifTitle
+id tvPhotoCount
 id tvPostMeta
 id tvPostNotes
 id tvPreMeta
