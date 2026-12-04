@@ -29,6 +29,11 @@ public class HomeViewModel extends AndroidViewModel {
     private final MutableLiveData<Long> currentUserIdLive = new MutableLiveData<>();
     private final LiveData<Student> currentUserLive;
 
+    private double minPriceFilter = 0.0;
+    private double maxPriceFilter = Double.MAX_VALUE;
+    private String conditionFilter = "Any";
+    private int sortOrderFilter = 0; // 0: Newest, 1: Low-High, 2: High-Low
+
     public HomeViewModel(@NonNull Application application) {
         super(application);
         RepositoryProvider provider = RepositoryProvider.getInstance(application);
@@ -67,6 +72,14 @@ public class HomeViewModel extends AndroidViewModel {
         searchQuery.setValue(query);
     }
 
+    public void setPriceAndConditionFilter(double minPrice, double maxPrice, String condition, int sortOrder) {
+        this.minPriceFilter = minPrice;
+        this.maxPriceFilter = maxPrice;
+        this.conditionFilter = condition != null ? condition : "Any";
+        this.sortOrderFilter = sortOrder;
+        applyFilter(productRepository.getAllProductsLive().getValue(), selectedCategory.getValue(), searchQuery.getValue());
+    }
+
     private void applyFilter(List<Product> list, String category, String query) {
         if (list == null) {
             filteredProducts.setValue(new ArrayList<>());
@@ -82,11 +95,20 @@ public class HomeViewModel extends AndroidViewModel {
             boolean matchesQuery = normalizedQuery.isEmpty()
                     || product.getName().toLowerCase(Locale.ROOT).contains(normalizedQuery)
                     || product.getDescription().toLowerCase(Locale.ROOT).contains(normalizedQuery);
+            boolean matchesPrice = product.getDailyRentalPrice() >= minPriceFilter && product.getDailyRentalPrice() <= maxPriceFilter;
+            boolean matchesCondition = "Any".equalsIgnoreCase(conditionFilter) || product.getCondition().equalsIgnoreCase(conditionFilter);
 
-            if (matchesCategory && matchesQuery) {
+            if (matchesCategory && matchesQuery && matchesPrice && matchesCondition) {
                 result.add(product);
             }
         }
+
+        if (sortOrderFilter == 1) {
+            result.sort((p1, p2) -> Double.compare(p1.getDailyRentalPrice(), p2.getDailyRentalPrice()));
+        } else if (sortOrderFilter == 2) {
+            result.sort((p1, p2) -> Double.compare(p2.getDailyRentalPrice(), p1.getDailyRentalPrice()));
+        }
+
         filteredProducts.setValue(result);
     }
 }

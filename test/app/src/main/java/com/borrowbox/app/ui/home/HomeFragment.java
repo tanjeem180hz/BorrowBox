@@ -133,6 +133,16 @@ public class HomeFragment extends Fragment {
             else if (id == R.id.chip_camera) viewModel.setCategory("Camera");
         });
 
+        // Filter BottomSheet Listener
+        binding.btnFilterCatalog.setOnClickListener(v -> {
+            com.borrowbox.app.ui.product.ProductFilterBottomSheet filterSheet =
+                    new com.borrowbox.app.ui.product.ProductFilterBottomSheet();
+            filterSheet.setOnFilterAppliedListener((minPrice, maxPrice, condition, sortOrder) -> {
+                viewModel.setPriceAndConditionFilter(minPrice, maxPrice, condition, sortOrder);
+            });
+            filterSheet.show(getParentFragmentManager(), "ProductFilterBottomSheet");
+        });
+
         // Emergency FAB
         binding.fabEmergency.setOnClickListener(v -> {
             Navigation.findNavController(view).navigate(R.id.emergencyFragment);
