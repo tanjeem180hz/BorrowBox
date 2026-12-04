@@ -104,7 +104,13 @@ public class ProductDetailsFragment extends Fragment {
                         binding.tvOwnerName.setText(owner.getName());
                         binding.tvOwnerAvatar.setText(owner.getName().substring(0, 1));
                         binding.tvOwnerRating.setText("⭐ " + owner.getRatingAverage() + " • " + owner.getDepartment());
-                        binding.tvOwnerTrust.setText("Trust " + owner.getTrustScore() + "%");
+                        boolean trustedPeer = com.borrowbox.app.domain.TrustScoreEngine
+                                .isTrustedCampusPeer(owner.getTrustScore(), owner.getCompletedRentals());
+                        binding.tvOwnerTrust.setText(trustedPeer
+                                ? "Trust " + owner.getTrustScore() + "% • Trusted Peer"
+                                : "Trust " + owner.getTrustScore() + "%");
+
+                        binding.cardOwner.setOnClickListener(v -> showPublicStudentProfileDialog(owner));
 
                         String firstName = owner.getName().split(" ")[0];
                         String defaultPrompt = getString(R.string.messenger_default_inquiry, firstName);
@@ -211,6 +217,30 @@ public class ProductDetailsFragment extends Fragment {
             args.putString("initial_message", initialMsg.trim());
         }
         Navigation.findNavController(requireView()).navigate(R.id.messengerChatFragment, args);
+    }
+
+    private void showPublicStudentProfileDialog(@NonNull com.borrowbox.app.model.Student owner) {
+        boolean trustedPeer = com.borrowbox.app.domain.TrustScoreEngine
+                .isTrustedCampusPeer(owner.getTrustScore(), owner.getCompletedRentals());
+        String verifiedBadge = owner.isVerified() ? "Verified DIU Student" : "Pending Verification";
+        String peerBadge = trustedPeer ? "\nBadge: Trusted Campus Peer" : "";
+        String phoneDisplay = owner.isPhoneVisible() && !owner.getPhone().isEmpty()
+                ? owner.getPhone()
+                : "Hidden by student privacy settings";
+        String msg = "Name: " + owner.getName()
+                + "\nStudent ID: " + owner.getStudentId() + " (" + verifiedBadge + ")"
+                + "\nUniversity: " + owner.getUniversity()
+                + "\nDepartment: " + owner.getDepartment() + " • Batch " + owner.getBatch() + " (" + owner.getSemester() + ")"
+                + "\nTrust Score: " + owner.getTrustScore() + "/100" + peerBadge
+                + "\nRating: " + String.format(java.util.Locale.US, "%.1f", owner.getRatingAverage())
+                + " ★ (" + owner.getRatingCount() + " reviews)"
+                + "\nCompleted Sessions: " + owner.getCompletedRentals()
+                + "\nPhone: " + phoneDisplay;
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Student Public Profile")
+                .setMessage(msg)
+                .setPositiveButton("Close", null)
+                .show();
     }
 
     @Override

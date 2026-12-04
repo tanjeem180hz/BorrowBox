@@ -122,8 +122,12 @@ public class ProductDetailsViewModel extends AndroidViewModel {
         com.borrowbox.app.util.AppExecutors.getInstance().diskIO().execute(() -> {
             Student borrower = RepositoryProvider.getInstance(getApplication())
                     .getDatabase().studentDao().getStudentById(borrowerId);
-            if (borrower != null && deposit > 0 && borrower.getTrustScore() < 50) {
-                requestError.postValue("Trust Score below 50: cannot borrow deposit-required items (FR-24).");
+            if (borrower != null && com.borrowbox.app.domain.TrustScoreEngine.isBorrowingRestricted(borrower.getTrustScore())) {
+                if (com.borrowbox.app.domain.TrustScoreEngine.isDepositItemLocked(borrower.getTrustScore(), deposit)) {
+                    requestError.postValue("Trust Score below 50: deposit-required items are locked and account is flagged for admin review.");
+                } else {
+                    requestError.postValue("Borrowing restricted: Trust Score is below 50/100 (account flagged for admin review).");
+                }
                 return;
             }
 

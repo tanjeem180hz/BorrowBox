@@ -149,4 +149,13 @@ public class ProposalFeaturesTest {
         rental.setDeclineReason("Currently in lab exam");
         assertEquals("Currently in lab exam", rental.getDeclineReason());
     }
+
+    @Test
+    public void testTrustScoreBorrowingRestrictionAndDepositLock() {
+        assertTrue(com.borrowbox.app.domain.TrustScoreEngine.isBorrowingRestricted(49));
+        assertFalse(com.borrowbox.app.domain.TrustScoreEngine.isBorrowingRestricted(50));
+        assertTrue(com.borrowbox.app.domain.TrustScoreEngine.isDepositItemLocked(45, 500.0));
+        assertFalse(com.borrowbox.app.domain.TrustScoreEngine.isDepositItemLocked(45, 0.0));
+        assertFalse(com.borrowbox.app.domain.TrustScoreEngine.isDepositItemLocked(80, 500.0));
+    }
 }

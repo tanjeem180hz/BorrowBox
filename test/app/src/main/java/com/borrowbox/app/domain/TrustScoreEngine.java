@@ -8,6 +8,7 @@ package com.borrowbox.app.domain;
 public final class TrustScoreEngine {
 
     public static final int BASE_SRS_TRUST_SCORE = 80;
+    public static final int MIN_BORROW_TRUST_SCORE = 50;
     public static final int TRUSTED_PEER_THRESHOLD = 90;
     public static final int TRUSTED_PEER_MIN_RENTALS = 10;
 
@@ -36,6 +37,20 @@ public final class TrustScoreEngine {
      */
     public static boolean isTrustedCampusPeer(int trustScore, int completedRentals) {
         return trustScore >= TRUSTED_PEER_THRESHOLD && completedRentals >= TRUSTED_PEER_MIN_RENTALS;
+    }
+
+    /**
+     * Borrowing is restricted when Trust Score drops below 50/100 (SRS 2.1).
+     */
+    public static boolean isBorrowingRestricted(int trustScore) {
+        return trustScore < MIN_BORROW_TRUST_SCORE;
+    }
+
+    /**
+     * Deposit-required items are locked for users with Trust Score below 50/100 (SRS 2.1).
+     */
+    public static boolean isDepositItemLocked(int trustScore, double securityDeposit) {
+        return isBorrowingRestricted(trustScore) && securityDeposit > 0;
     }
 
     /**

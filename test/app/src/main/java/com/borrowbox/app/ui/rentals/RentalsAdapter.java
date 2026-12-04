@@ -80,7 +80,34 @@ public class RentalsAdapter extends ListAdapter<Rental, RentalsAdapter.RentalVie
             if (!rental.getDeclineReason().isEmpty()) {
                 details.append("\nDecline reason: ").append(rental.getDeclineReason());
             }
-            binding.tvRentalDetails.setText(details.toString());
+            final String baseDetails = details.toString();
+            binding.tvRentalDetails.setText(baseDetails);
+            binding.tvRentalDetails.setTag(rental.getId());
+
+            if (showOwnerActions) {
+                com.borrowbox.app.util.AppExecutors.getInstance().diskIO().execute(() -> {
+                    com.borrowbox.app.model.Student borrower =
+                            com.borrowbox.app.data.repository.RepositoryProvider
+                                    .getInstance(itemView.getContext())
+                                    .getDatabase()
+                                    .studentDao()
+                                    .getStudentById(rental.getBorrowerId());
+                    if (borrower != null) {
+                        String borrowerSummary = baseDetails.replace(
+                                "Borrower #" + rental.getBorrowerId(),
+                                "Borrower: " + borrower.getName()
+                                        + " (" + borrower.getStudentId() + ")"
+                                        + " • " + borrower.getDepartment()
+                                        + " • Trust " + borrower.getTrustScore() + "%");
+                        com.borrowbox.app.util.AppExecutors.getInstance().mainThread().execute(() -> {
+                            Object tag = binding.tvRentalDetails.getTag();
+                            if (tag instanceof Long && ((Long) tag) == rental.getId()) {
+                                binding.tvRentalDetails.setText(borrowerSummary);
+                            }
+                        });
+                    }
+                });
+            }
 
             if (rental.isUrgent()) {
                 binding.tvUrgentIndicator.setVisibility(View.VISIBLE);
