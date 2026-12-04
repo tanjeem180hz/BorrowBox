@@ -67,11 +67,21 @@ public class RentalsFragment extends Fragment {
                 Bundle args = new Bundle();
                 args.putLong("rental_id", rental.getId());
 
-                if (rental.getStatus() == RentalStatus.CONFIRMED) {
+                if (rental.getStatus() == RentalStatus.REQUESTED) {
+                    new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                            .setTitle("Pending Rental #" + rental.getId())
+                            .setMessage("Would you like to cancel this request?")
+                            .setPositiveButton("Cancel Request", (d, w) -> {
+                                viewModel.cancelRental(rental);
+                                Snackbar.make(getView(), "Rental request cancelled.", Snackbar.LENGTH_SHORT).show();
+                            })
+                            .setNegativeButton("Keep", null)
+                            .show();
+                } else if (rental.getStatus() == RentalStatus.CONFIRMED) {
                     Navigation.findNavController(getView()).navigate(R.id.rentalConfirmedFragment, args);
                 } else if (rental.getStatus() == RentalStatus.ACTIVE || rental.getStatus() == RentalStatus.OVERDUE) {
                     Navigation.findNavController(getView()).navigate(R.id.timerFragment, args);
-                } else if (rental.getStatus() == RentalStatus.RETURNED) {
+                } else if (rental.getStatus() == RentalStatus.RETURNED && !rental.isSettled()) {
                     Navigation.findNavController(getView()).navigate(R.id.paymentFragment, args);
                 }
             }
@@ -98,16 +108,19 @@ public class RentalsFragment extends Fragment {
     private void loadTabData(int tabIndex) {
         if (tabIndex == 0) {
             viewModel.getActiveRentalsLive().observe(getViewLifecycleOwner(), list -> {
+                if (currentTab != 0 || binding == null) return;
                 adapter.submitList(list);
                 binding.tvEmpty.setVisibility((list == null || list.isEmpty()) ? View.VISIBLE : View.GONE);
             });
         } else if (tabIndex == 1) {
             viewModel.getRequestsForOwnerLive().observe(getViewLifecycleOwner(), list -> {
+                if (currentTab != 1 || binding == null) return;
                 adapter.submitList(list);
                 binding.tvEmpty.setVisibility((list == null || list.isEmpty()) ? View.VISIBLE : View.GONE);
             });
         } else {
             viewModel.getHistoryRentalsLive().observe(getViewLifecycleOwner(), list -> {
+                if (currentTab != 2 || binding == null) return;
                 adapter.submitList(list);
                 binding.tvEmpty.setVisibility((list == null || list.isEmpty()) ? View.VISIBLE : View.GONE);
             });

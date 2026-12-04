@@ -113,6 +113,20 @@ public class QrHandoverFragment extends Fragment {
             return;
         }
 
+        if (currentRental.isQrUsed()) {
+            if (getView() != null) {
+                Snackbar.make(getView(), R.string.qr_invalid, Snackbar.LENGTH_LONG).show();
+            }
+            return;
+        }
+        if (currentRental.getQrCreatedAt() > 0 &&
+                (System.currentTimeMillis() - currentRental.getQrCreatedAt()) > com.borrowbox.app.domain.QrToken.EXPIRY_MILLIS) {
+            if (getView() != null) {
+                Snackbar.make(getView(), "QR token expired (10-minute limit). Please regenerate.", Snackbar.LENGTH_LONG).show();
+            }
+            return;
+        }
+
         if (currentRental.getStatus() == RentalStatus.REQUESTED) {
             currentRental.setStatus(RentalStatus.CONFIRMED);
         }
@@ -121,6 +135,7 @@ public class QrHandoverFragment extends Fragment {
             RentalStateMachine.validateTransition(currentRental.getStatus(), RentalStatus.ACTIVE);
             currentRental.setStatus(RentalStatus.ACTIVE);
         }
+        currentRental.setQrUsed(true);
 
         long now = System.currentTimeMillis();
         currentRental.setStartAt(now);
@@ -133,13 +148,13 @@ public class QrHandoverFragment extends Fragment {
 
         rentalRepository.updateRental(currentRental);
 
-        // Update product availability to false
+        // Schedule 15m, 5m, and overdue reminders via WorkManager (SRS FR-29)
+        com.borrowbox.app.util.RentalReminderWorker.scheduleReminders(requireContext(), currentRental.getId(), durationMillis);
+
+        // Update product availability to false directly via DAO
+        final long pid = currentRental.getProductId();
         AppExecutors.getInstance().diskIO().execute(() -> {
-            com.borrowbox.app.model.Product p = productRepository.getProductByIdLive(currentRental.getProductId()).getValue();
-            if (p != null) {
-                p.setAvailable(false);
-                productRepository.updateProduct(p);
-            }
+            RepositoryProvider.getInstance(requireContext()).getDatabase().productDao().updateAvailability(pid, false);
         });
 
         if (getView() != null) {

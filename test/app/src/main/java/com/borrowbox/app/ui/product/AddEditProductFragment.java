@@ -84,6 +84,14 @@ public class AddEditProductFragment extends Fragment {
 
         binding.btnCapturePhoto.setOnClickListener(v -> takePhoto());
 
+        binding.tilLocation.setEndIconOnClickListener(v -> {
+            com.borrowbox.app.ui.common.CampusLocationPickerDialog.show(
+                    requireContext(),
+                    binding.etLocation.getText() != null ? binding.etLocation.getText().toString() : "",
+                    loc -> binding.etLocation.setText(loc.getName())
+            );
+        });
+
         binding.btnSaveProduct.setOnClickListener(v -> {
             String name = binding.etName.getText() != null ? binding.etName.getText().toString().trim() : "";
             String category = binding.etCategory.getText() != null ? binding.etCategory.getText().toString().trim() : "Electronics";
@@ -91,12 +99,21 @@ public class AddEditProductFragment extends Fragment {
             String dailyPriceStr = binding.etDailyPrice.getText() != null ? binding.etDailyPrice.getText().toString().trim() : "100";
             String depositStr = binding.etSecurityDeposit.getText() != null ? binding.etSecurityDeposit.getText().toString().trim() : "500";
             String condition = binding.etCondition.getText() != null ? binding.etCondition.getText().toString().trim() : "Good";
+            String location = binding.etLocation.getText() != null ? binding.etLocation.getText().toString().trim() : "";
             String desc = binding.etDescription.getText() != null ? binding.etDescription.getText().toString().trim() : "";
 
             if (name.isEmpty()) {
                 Snackbar.make(view, "Please enter product name", Snackbar.LENGTH_SHORT).show();
                 return;
             }
+
+            if (location.isEmpty()) {
+                location = "Daffodil Smart City Campus";
+            }
+            com.borrowbox.app.model.CampusLocation matchedLoc =
+                    com.borrowbox.app.model.CampusLocation.findClosestMatch(location);
+            double itemLat = matchedLoc.getLatitude();
+            double itemLon = matchedLoc.getLongitude();
 
             int price = 20;
             double dailyPrice = 100.0;
@@ -114,9 +131,11 @@ public class AddEditProductFragment extends Fragment {
             binding.btnSaveProduct.setEnabled(false);
 
             if (photoFile != null && photoFile.exists()) {
-                uploadPhotoAndSaveProduct(productId, ownerId, name, category, desc, price, dailyPrice, deposit, condition, productRepository, view);
+                uploadPhotoAndSaveProduct(productId, ownerId, name, category, desc, price, dailyPrice, deposit,
+                        condition, location, itemLat, itemLon, productRepository, view);
             } else {
                 saveProductData(productId, ownerId, name, category, desc, price, dailyPrice, deposit, condition,
+                        location, itemLat, itemLon,
                         capturedImagePath.isEmpty() ? Collections.emptyList() : Collections.singletonList(capturedImagePath),
                         productRepository, view);
             }
@@ -187,7 +206,8 @@ public class AddEditProductFragment extends Fragment {
 
     private void uploadPhotoAndSaveProduct(String productId, long ownerId, String name, String category,
                                            String desc, int price, double dailyPrice, double deposit,
-                                           String condition, ProductRepository repository, View view) {
+                                           String condition, String location, double lat, double lon,
+                                           ProductRepository repository, View view) {
         try {
             StorageReference storageRef = FirebaseStorage.getInstance().getReference()
                     .child("product_images/" + productId + ".jpg");
@@ -203,26 +223,28 @@ public class AddEditProductFragment extends Fragment {
                     .addOnSuccessListener(downloadUri -> {
                         String downloadUrl = downloadUri.toString();
                         saveProductData(productId, ownerId, name, category, desc, price, dailyPrice, deposit,
-                                condition, Collections.singletonList(downloadUrl), repository, view);
+                                condition, location, lat, lon, Collections.singletonList(downloadUrl), repository, view);
                     })
                     .addOnFailureListener(e -> {
                         Log.w(TAG, "Firebase Storage upload failed, fallback to local path", e);
                         saveProductData(productId, ownerId, name, category, desc, price, dailyPrice, deposit,
-                                condition, Collections.singletonList(photoFile.getAbsolutePath()), repository, view);
+                                condition, location, lat, lon, Collections.singletonList(photoFile.getAbsolutePath()), repository, view);
                     });
         } catch (Exception e) {
             Log.w(TAG, "Firebase not initialized, using local image path", e);
             saveProductData(productId, ownerId, name, category, desc, price, dailyPrice, deposit,
-                    condition, Collections.singletonList(photoFile.getAbsolutePath()), repository, view);
+                    condition, location, lat, lon, Collections.singletonList(photoFile.getAbsolutePath()), repository, view);
         }
     }
 
     private void saveProductData(String productId, long ownerId, String name, String category,
                                  String desc, int price, double dailyPrice, double deposit,
-                                 String condition, List<String> imageUrls,
+                                 String condition, String location, double lat, double lon,
+                                 List<String> imageUrls,
                                  ProductRepository repository, View view) {
         String mainImagePath = !imageUrls.isEmpty() ? imageUrls.get(0) : "";
-        Product product = new Product(0, ownerId, name, category, desc, price, PriceUnit.HOUR, condition, true, 23.8759, 90.3198, mainImagePath);
+        Product product = new Product(0, ownerId, name, category, desc, price, PriceUnit.HOUR, condition, true,
+                lat, lon, location, mainImagePath);
         product.setProductId(productId);
         product.setDailyRentalPrice(dailyPrice);
         product.setSecurityDeposit(deposit);

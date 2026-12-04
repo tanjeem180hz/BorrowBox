@@ -46,18 +46,24 @@
                         android:textStyle="bold" />
 
                     <LinearLayout
+                        android:id="@+id/layout_campus_location"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/spacing_xxs"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:background="?attr/selectableItemBackground"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:paddingVertical="2dp"
+                        android:paddingEnd="4dp">
 
                         <ImageView
                             android:layout_width="14dp"
                             android:layout_height="14dp"
                             android:contentDescription="Campus Location"
                             android:src="@drawable/ic_nav_map"
-                            app:tint="@color/muted" />
+                            app:tint="@color/brand_primary" />
 
                         <TextView
                             android:id="@+id/tv_campus_badge"
@@ -67,6 +73,15 @@
                             android:text="Daffodil Smart City Campus"
                             android:textColor="@color/muted"
                             android:textSize="@dimen/text_caption" />
+
+                        <ImageView
+                            android:layout_width="12dp"
+                            android:layout_height="12dp"
+                            android:layout_marginStart="3dp"
+                            android:contentDescription="Change Location"
+                            android:src="@drawable/ic_arrow_back"
+                            android:rotation="270"
+                            app:tint="@color/muted" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -239,6 +254,27 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/category_camera" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_available_only"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Available Only" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_wishlist"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Saved" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_sort"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Sort: Newest" />
                 </com.google.android.material.chip.ChipGroup>
             </HorizontalScrollView>
 

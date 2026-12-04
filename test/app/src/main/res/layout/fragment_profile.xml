@@ -268,15 +268,37 @@
 
         <!-- Actions -->
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_edit_profile"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="@dimen/spacing_lg"
+            android:text="Edit Profile &amp; Phone Privacy"
+            android:textColor="@color/ink"
+            app:cornerRadius="@dimen/button_corner_radius"
+            app:layout_constraintTop_toBottomOf="@id/scroll_demo_users" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_financial_ledger"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="@dimen/spacing_xs"
+            android:text="Financial Ledger &amp; Notifications"
+            android:textColor="@color/ink"
+            app:cornerRadius="@dimen/button_corner_radius"
+            app:layout_constraintTop_toBottomOf="@id/btn_edit_profile" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_my_products"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="@dimen/spacing_lg"
+            android:layout_marginTop="@dimen/spacing_xs"
             android:text="Manage My Listed Products"
             android:textColor="@color/brand_primary"
             app:cornerRadius="@dimen/button_corner_radius"
-            app:layout_constraintTop_toBottomOf="@id/scroll_demo_users" />
+            app:layout_constraintTop_toBottomOf="@id/btn_financial_ledger" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_add_product"

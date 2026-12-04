@@ -19,6 +19,8 @@ public class Product {
     @NonNull private String productId = "";
     private long ownerId;
     @NonNull private String name = "";
+    @NonNull private String brand = "";
+    @NonNull private String model = "";
     @NonNull private String category = "Electronics";
     @NonNull private String description = "";
     private int price = 20; // in BDT
@@ -29,6 +31,7 @@ public class Product {
     private boolean available = true;
     private double latitude = 23.8759;
     private double longitude = 90.3198;
+    @NonNull private String locationName = "Daffodil Smart City Campus";
     @NonNull private String imagePath = "";
     @NonNull private List<String> imageUrls = new ArrayList<>();
 
@@ -40,6 +43,15 @@ public class Product {
                    @NonNull String description, int price, @NonNull PriceUnit priceUnit,
                    @NonNull String condition, boolean available, double latitude,
                    double longitude, @NonNull String imagePath) {
+        this(id, ownerId, name, category, description, price, priceUnit, condition, available,
+                latitude, longitude, "Daffodil Smart City Campus", imagePath);
+    }
+
+    @Ignore
+    public Product(long id, long ownerId, @NonNull String name, @NonNull String category,
+                   @NonNull String description, int price, @NonNull PriceUnit priceUnit,
+                   @NonNull String condition, boolean available, double latitude,
+                   double longitude, @NonNull String locationName, @NonNull String imagePath) {
         this.id = id;
         this.productId = "PROD_" + id;
         this.ownerId = ownerId;
@@ -54,6 +66,7 @@ public class Product {
         this.available = available;
         this.latitude = latitude;
         this.longitude = longitude;
+        this.locationName = (locationName != null && !locationName.trim().isEmpty()) ? locationName.trim() : "Daffodil Smart City Campus";
         this.imagePath = imagePath;
         if (!imagePath.isEmpty()) {
             this.imageUrls.add(imagePath);
@@ -99,6 +112,12 @@ public class Product {
     @NonNull public String getProductName() { return name; }
     public void setProductName(@NonNull String productName) { this.name = productName; }
 
+    @NonNull public String getBrand() { return brand; }
+    public void setBrand(@NonNull String brand) { this.brand = brand != null ? brand : ""; }
+
+    @NonNull public String getModel() { return model; }
+    public void setModel(@NonNull String model) { this.model = model != null ? model : ""; }
+
     @NonNull public String getCategory() { return category; }
     public void setCategory(@NonNull String category) { this.category = category; }
 
@@ -128,6 +147,15 @@ public class Product {
 
     public double getLongitude() { return longitude; }
     public void setLongitude(double longitude) { this.longitude = longitude; }
+
+    @NonNull
+    public String getLocationName() {
+        return (locationName != null && !locationName.trim().isEmpty()) ? locationName : "Daffodil Smart City Campus";
+    }
+
+    public void setLocationName(@NonNull String locationName) {
+        this.locationName = (locationName != null && !locationName.trim().isEmpty()) ? locationName.trim() : "Daffodil Smart City Campus";
+    }
 
     @NonNull public String getImagePath() { return imagePath; }
     public void setImagePath(@NonNull String imagePath) { this.imagePath = imagePath; }

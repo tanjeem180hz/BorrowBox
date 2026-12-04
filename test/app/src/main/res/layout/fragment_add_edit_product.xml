@@ -200,13 +200,34 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/til_location"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_sm"
+            android:hint="Campus Pickup Location (e.g. AB-4 Lab 402, Library)"
+            app:startIconDrawable="@drawable/ic_nav_map"
+            app:endIconMode="custom"
+            app:endIconDrawable="@drawable/ic_search"
+            app:endIconContentDescription="Pick Campus Location"
+            app:layout_constraintTop_toBottomOf="@id/til_condition">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_location"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapWords"
+                android:text="Engineering Building AB-4, 4th Floor" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/til_description"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_sm"
             android:hint="Description &amp; Handover Location Preference"
-            app:layout_constraintTop_toBottomOf="@id/til_condition">
+            app:layout_constraintTop_toBottomOf="@id/til_location">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_description"

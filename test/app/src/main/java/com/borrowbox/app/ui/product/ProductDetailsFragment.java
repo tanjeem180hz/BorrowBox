@@ -56,6 +56,35 @@ public class ProductDetailsFragment extends Fragment {
                 binding.tvCondition.setText(product.getCondition() + " condition");
                 binding.tvDescription.setText(product.getDescription());
 
+                // Campus Pickup Location & Real Walking Distance
+                com.borrowbox.app.data.local.SessionManager sessionManager =
+                        new com.borrowbox.app.data.local.SessionManager(requireContext());
+                float[] distResults = new float[1];
+                android.location.Location.distanceBetween(
+                        sessionManager.getUserLatitude(), sessionManager.getUserLongitude(),
+                        product.getLatitude(), product.getLongitude(),
+                        distResults
+                );
+                int distMeters = Math.max(15, Math.round(distResults[0]));
+                int walkMins = Math.max(1, (int) Math.ceil(distMeters / 80.0));
+                String distDisplay = distMeters < 1000
+                        ? distMeters + "m away • ~" + walkMins + " min walk"
+                        : String.format(java.util.Locale.ROOT, "%.1fkm away • ~%d min walk", distMeters / 1000.0, walkMins);
+
+                binding.tvDetailLocationName.setText(product.getLocationName());
+                binding.tvDetailLocationDist.setText(distDisplay);
+
+                View.OnClickListener navigateToMapListener = v -> {
+                    Bundle mapArgs = new Bundle();
+                    mapArgs.putDouble("target_lat", product.getLatitude());
+                    mapArgs.putDouble("target_lon", product.getLongitude());
+                    mapArgs.putString("target_title", product.getLocationName());
+                    mapArgs.putString("target_details", product.getName());
+                    Navigation.findNavController(v).navigate(R.id.nav_map, mapArgs);
+                };
+                binding.btnViewOnMap.setOnClickListener(navigateToMapListener);
+                binding.cardPickupLocation.setOnClickListener(navigateToMapListener);
+
                 if (product.isAvailable()) {
                     binding.dotStatus.setBackgroundResource(R.drawable.dot_green);
                     binding.tvAvailability.setText("Available for borrow");
@@ -130,10 +159,22 @@ public class ProductDetailsFragment extends Fragment {
         binding.chipGroupDuration.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty() || currentProduct == null) return;
             int id = checkedIds.get(0);
-            if (id == R.id.chip_1h) viewModel.setDuration(1, currentProduct);
-            else if (id == R.id.chip_2h) viewModel.setDuration(2, currentProduct);
-            else if (id == R.id.chip_3h) viewModel.setDuration(3, currentProduct);
-            else if (id == R.id.chip_1d) viewModel.setDuration(1, currentProduct);
+            if (id == R.id.chip_1h) viewModel.setDuration(1, PriceUnit.HOUR, currentProduct);
+            else if (id == R.id.chip_2h) viewModel.setDuration(2, PriceUnit.HOUR, currentProduct);
+            else if (id == R.id.chip_3h) viewModel.setDuration(3, PriceUnit.HOUR, currentProduct);
+            else if (id == R.id.chip_6h) viewModel.setDuration(6, PriceUnit.HOUR, currentProduct);
+            else if (id == R.id.chip_1d) viewModel.setDuration(1, PriceUnit.DAY, currentProduct);
+        });
+
+        // Long-press hero image or card to toggle Wishlist bookmark (FR-17)
+        binding.imgHero.setOnLongClickListener(v -> {
+            viewModel.toggleWishlist(productId);
+            return true;
+        });
+        viewModel.isBookmarkedLive(productId).observe(getViewLifecycleOwner(), count -> {
+            if (count != null && count > 0) {
+                binding.tvCondition.setText(currentProduct != null ? currentProduct.getCondition() + " condition • ★ Saved" : "★ Saved");
+            }
         });
 
         binding.btnRequestRental.setOnClickListener(v -> {
@@ -141,6 +182,14 @@ public class ProductDetailsFragment extends Fragment {
                 binding.btnRequestRental.setEnabled(false);
                 binding.btnRequestRental.setText("Processing...");
                 viewModel.requestRental(currentProduct, false);
+            }
+        });
+
+        viewModel.getRequestError().observe(getViewLifecycleOwner(), err -> {
+            if (err != null && !err.isEmpty()) {
+                binding.btnRequestRental.setEnabled(true);
+                binding.btnRequestRental.setText(R.string.product_request_button);
+                com.google.android.material.snackbar.Snackbar.make(view, err, com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();
             }
         });
 

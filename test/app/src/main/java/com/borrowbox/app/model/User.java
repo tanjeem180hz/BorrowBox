@@ -10,6 +10,7 @@ public abstract class User {
 
     public static final String ROLE_STUDENT = "STUDENT";
     public static final String ROLE_ADMIN = "ADMIN";
+    public static final String ROLE_GUEST = "GUEST";
 
     protected long id;
     @NonNull protected String name = "";

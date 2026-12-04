@@ -62,4 +62,13 @@ public class RentalsViewModel extends AndroidViewModel {
         rental.setStatus(RentalStatus.REJECTED);
         rentalRepository.updateRental(rental);
     }
+
+    public void cancelRental(Rental rental) {
+        if (rental == null) return;
+        if (rental.getStatus() == RentalStatus.REQUESTED || rental.getStatus() == RentalStatus.CONFIRMED) {
+            RentalStateMachine.validateTransition(rental.getStatus(), RentalStatus.CANCELLED);
+            rental.setStatus(RentalStatus.CANCELLED);
+            rentalRepository.updateRental(rental);
+        }
+    }
 }

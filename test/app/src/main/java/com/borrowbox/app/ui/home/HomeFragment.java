@@ -57,6 +57,24 @@ public class HomeFragment extends Fragment {
         com.borrowbox.app.data.local.SessionManager sessionManager =
                 new com.borrowbox.app.data.local.SessionManager(requireContext());
 
+        // Display current campus location & initialize adapter's reference point
+        binding.tvCampusBadge.setText(sessionManager.getUserLocationName());
+        adapter.setUserLocation(sessionManager.getUserLatitude(), sessionManager.getUserLongitude());
+
+        // Campus Location Picker Dialog
+        binding.layoutCampusLocation.setOnClickListener(v -> {
+            com.borrowbox.app.ui.common.CampusLocationPickerDialog.show(
+                    requireContext(),
+                    sessionManager.getUserLocationName(),
+                    loc -> {
+                        sessionManager.setUserLocation(loc.getName(), loc.getLatitude(), loc.getLongitude());
+                        binding.tvCampusBadge.setText(loc.getName());
+                        adapter.setUserLocation(loc.getLatitude(), loc.getLongitude());
+                        android.widget.Toast.makeText(requireContext(), "Current Location: " + loc.getName(), android.widget.Toast.LENGTH_SHORT).show();
+                    }
+            );
+        });
+
         viewModel.getCurrentUserLive().observe(getViewLifecycleOwner(), student -> {
             if (student != null) {
                 String name = student.getName() != null && !student.getName().trim().isEmpty()
@@ -133,6 +151,7 @@ public class HomeFragment extends Fragment {
             else if (id == R.id.chip_camera) viewModel.setCategory("Camera");
         });
 
+Branch--Sabbir
         // Filter BottomSheet Listener
         binding.btnFilterCatalog.setOnClickListener(v -> {
             com.borrowbox.app.ui.product.ProductFilterBottomSheet filterSheet =
@@ -141,10 +160,49 @@ public class HomeFragment extends Fragment {
                 viewModel.setPriceAndConditionFilter(minPrice, maxPrice, condition, sortOrder);
             });
             filterSheet.show(getParentFragmentManager(), "ProductFilterBottomSheet");
+=======
+        binding.chipAvailableOnly.setOnCheckedChangeListener((btn, isChecked) ->
+                viewModel.setAvailableOnly(isChecked));
+
+        binding.chipWishlist.setOnCheckedChangeListener((btn, isChecked) -> {
+            if (sessionManager.isGuest() && isChecked) {
+                btn.setChecked(false);
+                android.widget.Toast.makeText(requireContext(), "Sign in to view saved wishlist", android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            }
+            viewModel.setWishlistOnly(isChecked);
+        });
+
+        binding.chipSort.setOnClickListener(v -> {
+            String[] options = {"Newest", "Price: Low to High", "Price: High to Low", "Nearest Campus Spot"};
+            new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Sort Equipment")
+                    .setItems(options, (d, which) -> {
+                        if (which == 0) {
+                            viewModel.setSortMode(HomeViewModel.SortMode.NEWEST);
+                            binding.chipSort.setText("Sort: Newest");
+                        } else if (which == 1) {
+                            viewModel.setSortMode(HomeViewModel.SortMode.PRICE_ASC);
+                            binding.chipSort.setText("Sort: Low→High");
+                        } else if (which == 2) {
+                            viewModel.setSortMode(HomeViewModel.SortMode.PRICE_DESC);
+                            binding.chipSort.setText("Sort: High→Low");
+                        } else {
+                            viewModel.setSortMode(HomeViewModel.SortMode.NEAREST);
+                            binding.chipSort.setText("Sort: Nearest");
+                        }
+                    })
+                    .show();
+ main
         });
 
         // Emergency FAB
         binding.fabEmergency.setOnClickListener(v -> {
+            if (sessionManager.isGuest()) {
+                android.widget.Toast.makeText(requireContext(), "Please sign in to send an Emergency SOS request", android.widget.Toast.LENGTH_SHORT).show();
+                Navigation.findNavController(view).navigate(R.id.loginFragment);
+                return;
+            }
             Navigation.findNavController(view).navigate(R.id.emergencyFragment);
         });
     }
@@ -154,6 +212,14 @@ public class HomeFragment extends Fragment {
         super.onResume();
         if (viewModel != null) {
             viewModel.refreshUser();
+        }
+        if (binding != null && getContext() != null) {
+            com.borrowbox.app.data.local.SessionManager sessionManager =
+                    new com.borrowbox.app.data.local.SessionManager(requireContext());
+            binding.tvCampusBadge.setText(sessionManager.getUserLocationName());
+            if (adapter != null) {
+                adapter.setUserLocation(sessionManager.getUserLatitude(), sessionManager.getUserLongitude());
+            }
         }
     }
 

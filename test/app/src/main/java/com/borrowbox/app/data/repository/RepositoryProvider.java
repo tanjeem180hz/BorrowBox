@@ -24,7 +24,7 @@ public final class RepositoryProvider {
         this.database = AppDatabase.getInstance(context);
         AppExecutors executors = AppExecutors.getInstance();
 
-        this.userRepository = new LocalUserRepository(database.studentDao(), executors);
+        this.userRepository = new LocalUserRepository(database.studentDao(), database.auditLogDao(), executors);
         this.productRepository = new LocalProductRepository(database.productDao(), executors);
         this.rentalRepository = new LocalRentalRepository(database.rentalDao(), executors);
         this.ratingRepository = new LocalRatingRepository(database.ratingDao(), executors);

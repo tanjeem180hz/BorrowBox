@@ -18,6 +18,16 @@ public class SessionManager {
     private static final String KEY_AUTO_ACCEPT = "auto_accept_demo";
     private static final String KEY_THEME_MODE = "app_theme_mode";
     private static final String KEY_LANGUAGE = "app_language";
+    private static final String KEY_USER_LOCATION_NAME = "user_location_name";
+    private static final String KEY_USER_LAT = "user_latitude";
+    private static final String KEY_USER_LON = "user_longitude";
+    private static final String KEY_NOTIFICATIONS_ENABLED = "notifications_enabled";
+    private static final int MAX_FAILED_ATTEMPTS = 5;
+    private static final long LOCKOUT_DURATION_MS = 5 * 60 * 1000L; // 5 minutes (FR-07)
+
+    public static final String DEFAULT_LOCATION_NAME = "Daffodil Smart City Campus";
+    public static final double DEFAULT_LAT = 23.8759;
+    public static final double DEFAULT_LON = 90.3198;
 
     public static final int THEME_SYSTEM = 0; // Automatic device theme (Follow System)
     public static final int THEME_LIGHT = 1;  // Explicit Light Mode
@@ -66,6 +76,56 @@ public class SessionManager {
 
     public boolean isAdmin() {
         return User.ROLE_ADMIN.equalsIgnoreCase(getLoggedInUserRole());
+    }
+
+    public boolean isGuest() {
+        return User.ROLE_GUEST.equalsIgnoreCase(getLoggedInUserRole());
+    }
+
+    public void setGuestMode() {
+        prefs.edit()
+                .putLong(KEY_USER_ID, -1L)
+                .putString(KEY_USER_ROLE, User.ROLE_GUEST)
+                .putBoolean(KEY_IS_LOGGED_IN, true)
+                .apply();
+    }
+
+    public boolean isNotificationsEnabled() {
+        return prefs.getBoolean(KEY_NOTIFICATIONS_ENABLED, true);
+    }
+
+    public void setNotificationsEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_NOTIFICATIONS_ENABLED, enabled).apply();
+    }
+
+    public long getRemainingLockoutSeconds(String identifier) {
+        if (identifier == null || identifier.trim().isEmpty()) return 0;
+        String key = identifier.trim().toLowerCase(java.util.Locale.ROOT);
+        long lockedUntil = prefs.getLong("lock_until_" + key, 0L);
+        long remaining = lockedUntil - System.currentTimeMillis();
+        return remaining > 0 ? (remaining + 999L) / 1000L : 0L;
+    }
+
+    public int recordFailedLogin(String identifier) {
+        if (identifier == null || identifier.trim().isEmpty()) return 0;
+        String key = identifier.trim().toLowerCase(java.util.Locale.ROOT);
+        int count = prefs.getInt("fail_count_" + key, 0) + 1;
+        SharedPreferences.Editor editor = prefs.edit().putInt("fail_count_" + key, count);
+        if (count >= MAX_FAILED_ATTEMPTS) {
+            editor.putLong("lock_until_" + key, System.currentTimeMillis() + LOCKOUT_DURATION_MS);
+            editor.putInt("fail_count_" + key, 0);
+        }
+        editor.apply();
+        return count;
+    }
+
+    public void clearFailedLogins(String identifier) {
+        if (identifier == null || identifier.trim().isEmpty()) return;
+        String key = identifier.trim().toLowerCase(java.util.Locale.ROOT);
+        prefs.edit()
+                .remove("fail_count_" + key)
+                .remove("lock_until_" + key)
+                .apply();
     }
 
     public boolean isOnboardingCompleted() {
@@ -124,5 +184,25 @@ public class SessionManager {
         String lang = getLanguage();
         androidx.core.os.LocaleListCompat locales = androidx.core.os.LocaleListCompat.forLanguageTags(lang);
         AppCompatDelegate.setApplicationLocales(locales);
+    }
+
+    public String getUserLocationName() {
+        return prefs.getString(KEY_USER_LOCATION_NAME, DEFAULT_LOCATION_NAME);
+    }
+
+    public double getUserLatitude() {
+        return Double.longBitsToDouble(prefs.getLong(KEY_USER_LAT, Double.doubleToLongBits(DEFAULT_LAT)));
+    }
+
+    public double getUserLongitude() {
+        return Double.longBitsToDouble(prefs.getLong(KEY_USER_LON, Double.doubleToLongBits(DEFAULT_LON)));
+    }
+
+    public void setUserLocation(String locationName, double latitude, double longitude) {
+        prefs.edit()
+                .putString(KEY_USER_LOCATION_NAME, locationName != null && !locationName.trim().isEmpty() ? locationName.trim() : DEFAULT_LOCATION_NAME)
+                .putLong(KEY_USER_LAT, Double.doubleToLongBits(latitude))
+                .putLong(KEY_USER_LON, Double.doubleToLongBits(longitude))
+                .apply();
     }
 }

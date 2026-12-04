@@ -24,6 +24,10 @@ public class Rental {
     private long endAt;
     private long returnedAt;
     @NonNull private String qrToken = "";
+    private long qrCreatedAt;
+    private boolean qrUsed = false;
+    private boolean settled = false;
+    @NonNull private String transactionId = "";
     @NonNull private String beforePhotoPath = "";
     @NonNull private String afterPhotoPath = "";
     private boolean urgent = false;
@@ -95,6 +99,18 @@ public class Rental {
 
     @NonNull public String getQrToken() { return qrToken; }
     public void setQrToken(@NonNull String qrToken) { this.qrToken = qrToken; }
+
+    public long getQrCreatedAt() { return qrCreatedAt; }
+    public void setQrCreatedAt(long qrCreatedAt) { this.qrCreatedAt = qrCreatedAt; }
+
+    public boolean isQrUsed() { return qrUsed; }
+    public void setQrUsed(boolean qrUsed) { this.qrUsed = qrUsed; }
+
+    public boolean isSettled() { return settled; }
+    public void setSettled(boolean settled) { this.settled = settled; }
+
+    @NonNull public String getTransactionId() { return transactionId; }
+    public void setTransactionId(@NonNull String transactionId) { this.transactionId = transactionId != null ? transactionId : ""; }
 
     @NonNull public String getBeforePhotoPath() { return beforePhotoPath; }
     public void setBeforePhotoPath(@NonNull String beforePhotoPath) { this.beforePhotoPath = beforePhotoPath; }

@@ -44,10 +44,24 @@ public class LocalRentalRepository implements RentalRepository {
     @Override
     public void createRental(Rental rental, OnRentalCreatedCallback callback) {
         executors.diskIO().execute(() -> {
-            long id = rentalDao.insert(rental);
-            rental.setId(id);
-            if (callback != null) {
-                executors.mainThread().execute(() -> callback.onCreated(id));
+            java.util.concurrent.locks.ReentrantLock lock =
+                    com.borrowbox.app.domain.BookingLockManager.getLock(rental.getProductId());
+            lock.lock();
+            try {
+                int active = rentalDao.countActiveOrPendingForProduct(rental.getProductId());
+                if (active > 0) {
+                    if (callback != null) {
+                        executors.mainThread().execute(() -> callback.onCreated(-1L));
+                    }
+                    return;
+                }
+                long id = rentalDao.insert(rental);
+                rental.setId(id);
+                if (callback != null) {
+                    executors.mainThread().execute(() -> callback.onCreated(id));
+                }
+            } finally {
+                lock.unlock();
             }
         });
     }
