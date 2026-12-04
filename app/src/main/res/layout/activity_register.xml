@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#111827"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Student Registration"
+            android:textColor="#FFFFFF"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Join BorrowBox - DIU Peer Sharing Platform"
+            android:textColor="#9CA3AF"
+            android:textSize="14sp"
+            android:layout_marginBottom="24dp"/>
+
+        <EditText
+            android:id="@+id/etRegFullName"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="#1F2937"
+            android:hint="Full Name (e.g. Chandan Acharjee Himel)"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#6B7280"
+            android:inputType="textPersonName"
+            android:paddingHorizontal="16dp"
+            android:layout_marginBottom="14dp"/>
+
+        <EditText
+            android:id="@+id/etRegEmail"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="#1F2937"
+            android:hint="DIU Email (e.g. himel15-891@diu.edu.bd)"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#6B7280"
+            android:inputType="textEmailAddress"
+            android:paddingHorizontal="16dp"
+            android:layout_marginBottom="14dp"/>
+
+        <EditText
+            android:id="@+id/etRegStudentId"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="#1F2937"
+            android:hint="Student ID (e.g. 252-15-891)"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#6B7280"
+            android:inputType="text"
+            android:paddingHorizontal="16dp"
+            android:layout_marginBottom="14dp"/>
+
+        <EditText
+            android:id="@+id/etRegPhone"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="#1F2937"
+            android:hint="Mobile Number (e.g. 017xxxxxxxx)"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#6B7280"
+            android:inputType="phone"
+            android:paddingHorizontal="16dp"
+            android:layout_marginBottom="14dp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="#1F2937"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Department: "
+                android:textColor="#9CA3AF"
+                android:textSize="16sp"/>
+
+            <Spinner
+                android:id="@+id/spinnerDepartment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:entries="@array/departments_array"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="14dp">
+
+            <EditText
+                android:id="@+id/etRegBatch"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_weight="1"
+                android:background="#1F2937"
+                android:hint="Batch (e.g. 52)"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#6B7280"
+                android:inputType="text"
+                android:paddingHorizontal="16dp"
+                android:layout_marginEnd="8dp"/>
+
+            <EditText
+                android:id="@+id/etRegSemester"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_weight="1"
+                android:background="#1F2937"
+                android:hint="Semester (e.g. 5th)"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#6B7280"
+                android:inputType="text"
+                android:paddingHorizontal="16dp"/>
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/etRegPassword"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="#1F2937"
+            android:hint="Password (min 6 chars)"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#6B7280"
+            android:inputType="textPassword"
+            android:paddingHorizontal="16dp"
+            android:layout_marginBottom="24dp"/>
+
+        <Button
+            android:id="@+id/btnRegister"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:backgroundTint="#2563EB"
+            android:text="Create Account"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="20dp"/>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Already have an account? "
+                android:textColor="#9CA3AF"/>
+
+            <TextView
+                android:id="@+id/tvLoginRedirect"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Login here"
+                android:textColor="#60A5FA"
+                android:textStyle="bold"/>
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>
