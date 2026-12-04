@@ -151,6 +151,16 @@ public class HomeFragment extends Fragment {
             else if (id == R.id.chip_camera) viewModel.setCategory("Camera");
         });
 
+Branch--Sabbir
+        // Filter BottomSheet Listener
+        binding.btnFilterCatalog.setOnClickListener(v -> {
+            com.borrowbox.app.ui.product.ProductFilterBottomSheet filterSheet =
+                    new com.borrowbox.app.ui.product.ProductFilterBottomSheet();
+            filterSheet.setOnFilterAppliedListener((minPrice, maxPrice, condition, sortOrder) -> {
+                viewModel.setPriceAndConditionFilter(minPrice, maxPrice, condition, sortOrder);
+            });
+            filterSheet.show(getParentFragmentManager(), "ProductFilterBottomSheet");
+=======
         binding.chipAvailableOnly.setOnCheckedChangeListener((btn, isChecked) ->
                 viewModel.setAvailableOnly(isChecked));
 
@@ -183,6 +193,7 @@ public class HomeFragment extends Fragment {
                         }
                     })
                     .show();
+ main
         });
 
         // Emergency FAB

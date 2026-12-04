@@ -178,6 +178,7 @@ id btn_chip_tanjeem
 id btn_confirm_return
 id btn_dismiss_dispute
 id btn_emoji
+id btn_filter_catalog
 id btn_info
 id btn_language_toggle
 id btn_login
