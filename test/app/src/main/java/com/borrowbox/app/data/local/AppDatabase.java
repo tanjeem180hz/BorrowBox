@@ -7,6 +7,7 @@ import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.room.TypeConverters;
 import androidx.sqlite.db.SupportSQLiteDatabase;
+import com.borrowbox.app.model.AuditLog;
 import com.borrowbox.app.model.ChatMessage;
 import com.borrowbox.app.model.Dispute;
 import com.borrowbox.app.model.NotificationModel;
@@ -16,6 +17,7 @@ import com.borrowbox.app.model.ProductCondition;
 import com.borrowbox.app.model.Rating;
 import com.borrowbox.app.model.Rental;
 import com.borrowbox.app.model.Student;
+import com.borrowbox.app.model.WishlistItem;
 import com.borrowbox.app.util.AppExecutors;
 
 @Database(
@@ -28,9 +30,11 @@ import com.borrowbox.app.util.AppExecutors;
                 ChatMessage.class,
                 Dispute.class,
                 ProductCondition.class,
-                NotificationModel.class
+                NotificationModel.class,
+                AuditLog.class,
+                WishlistItem.class
         },
-        version = 1,
+        version = 5,
         exportSchema = false
 )
 @TypeConverters({Converters.class})
@@ -48,6 +52,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract DisputeDao disputeDao();
     public abstract ProductConditionDao productConditionDao();
     public abstract NotificationDao notificationDao();
+    public abstract AuditLogDao auditLogDao();
+    public abstract WishlistDao wishlistDao();
 
     public static AppDatabase getInstance(final Context context) {
         if (instance == null) {

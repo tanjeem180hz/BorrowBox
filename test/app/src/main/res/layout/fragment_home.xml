@@ -226,6 +226,27 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/category_camera" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_available_only"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Available Only" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_wishlist"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Saved" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_sort"
+                        style="@style/Widget.Material3.Chip.Assist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Sort: Newest" />
                 </com.google.android.material.chip.ChipGroup>
             </HorizontalScrollView>
 

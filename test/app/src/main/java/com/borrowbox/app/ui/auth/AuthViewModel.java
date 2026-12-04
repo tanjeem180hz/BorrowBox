@@ -39,12 +39,19 @@ public class AuthViewModel extends AndroidViewModel {
             errorMessage.setValue("Please enter both email/ID and password");
             return;
         }
+        long lockSeconds = sessionManager.getRemainingLockoutSeconds(input);
+        if (lockSeconds > 0) {
+            long mins = (lockSeconds + 59) / 60;
+            errorMessage.setValue("Account temporarily locked for " + mins + " min due to 5 failed attempts.");
+            return;
+        }
         loading.setValue(true);
         errorMessage.setValue(null);
 
         userRepository.login(input, password, new UserRepository.OnLoginCallback() {
             @Override
             public void onSuccess(Student student) {
+                sessionManager.clearFailedLogins(input);
                 sessionManager.setLogin(student.getId(), student.getRole());
                 userRole.setValue(student.getRole());
                 loading.setValue(false);
@@ -53,10 +60,21 @@ public class AuthViewModel extends AndroidViewModel {
 
             @Override
             public void onError(String message) {
+                int count = sessionManager.recordFailedLogin(input);
                 loading.setValue(false);
-                errorMessage.setValue(message);
+                if (count >= 5) {
+                    errorMessage.setValue("Too many failed attempts. Account locked for 5 minutes.");
+                } else {
+                    errorMessage.setValue(message);
+                }
             }
         });
+    }
+
+    public void continueAsGuest() {
+        sessionManager.setGuestMode();
+        userRole.setValue(User.ROLE_GUEST);
+        authSuccess.setValue(true);
     }
 
     public void register(String name, String email, String studentId, String phone,
@@ -73,13 +91,13 @@ public class AuthViewModel extends AndroidViewModel {
             return;
         }
 
-        if (!cleanEmail.contains("@") || !cleanEmail.contains(".")) {
-            errorMessage.setValue("Please enter a valid email address");
+        if (!cleanEmail.contains("@") || (!cleanEmail.endsWith(".edu.bd") && !cleanEmail.contains(".edu"))) {
+            errorMessage.setValue("Please use a valid university email (e.g. @diu.edu.bd)");
             return;
         }
 
-        if (password == null || password.length() < 6) {
-            errorMessage.setValue("Password must be at least 6 characters");
+        if (!isStrongPassword(password)) {
+            errorMessage.setValue("Password must be at least 8 characters with letters and digits");
             return;
         }
 
@@ -114,6 +132,18 @@ public class AuthViewModel extends AndroidViewModel {
                 errorMessage.setValue(message);
             }
         });
+    }
+
+    public static boolean isStrongPassword(String password) {
+        if (password == null || password.length() < 8) return false;
+        boolean hasLetter = false;
+        boolean hasDigit = false;
+        for (int i = 0; i < password.length(); i++) {
+            char c = password.charAt(i);
+            if (Character.isLetter(c)) hasLetter = true;
+            else if (Character.isDigit(c)) hasDigit = true;
+        }
+        return hasLetter && hasDigit;
     }
 
     // Overload for backward compatibility

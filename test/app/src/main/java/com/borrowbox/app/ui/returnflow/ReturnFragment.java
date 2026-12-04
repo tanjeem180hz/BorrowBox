@@ -103,13 +103,10 @@ public class ReturnFragment extends Fragment {
 
         rentalRepository.updateRental(currentRental);
 
-        // Mark product back to available
+        // Mark product back to available directly via DAO
+        final long pid = currentRental.getProductId();
         AppExecutors.getInstance().diskIO().execute(() -> {
-            com.borrowbox.app.model.Product p = productRepository.getProductByIdLive(currentRental.getProductId()).getValue();
-            if (p != null) {
-                p.setAvailable(true);
-                productRepository.updateProduct(p);
-            }
+            RepositoryProvider.getInstance(requireContext()).getDatabase().productDao().updateAvailability(pid, true);
         });
 
         if (getView() != null) {

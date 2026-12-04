@@ -430,6 +430,13 @@
                 android:text="3 Hours" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chip_6h"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="6 Hours" />
+
+            <com.google.android.material.chip.Chip
                 android:id="@+id/chip_1d"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"

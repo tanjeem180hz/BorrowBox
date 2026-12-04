@@ -99,15 +99,18 @@ public class RatingFragment extends Fragment {
         Rating rating = new Rating(0, rentalId, fromUserId, toUserId, selectedStars, comment, System.currentTimeMillis());
         ratingRepository.insertRating(rating);
 
-        // Update target user's Trust Score in database
-        userRepository.getStudentLive(toUserId).observe(getViewLifecycleOwner(), student -> {
+        // Update target user's Trust Score in database (one-shot on diskIO using SRS FR-39 formula)
+        com.borrowbox.app.util.AppExecutors.getInstance().diskIO().execute(() -> {
+            com.borrowbox.app.data.local.StudentDao studentDao =
+                    RepositoryProvider.getInstance(requireContext()).getDatabase().studentDao();
+            Student student = studentDao.getStudentById(toUserId);
             if (student != null) {
                 int newCompletions = student.getCompletedRentals() + 1;
                 int newRatingCount = student.getRatingCount() + 1;
                 double newAvg = ((student.getRatingAverage() * student.getRatingCount()) + selectedStars) / newRatingCount;
 
-                int updatedScore = TrustScoreEngine.calculateTrustScore(
-                        newAvg, newRatingCount, newCompletions, 0, student.isVerified());
+                int updatedScore = TrustScoreEngine.calculateSrsTrustScore(
+                        newCompletions, newAvg, student.getLateReturnsCount(), student.getDisputePenaltiesCount());
 
                 student.setTrustScore(updatedScore);
                 student.setCompletedRentals(newCompletions);

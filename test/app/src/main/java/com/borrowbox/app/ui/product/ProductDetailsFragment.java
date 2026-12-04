@@ -130,10 +130,22 @@ public class ProductDetailsFragment extends Fragment {
         binding.chipGroupDuration.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty() || currentProduct == null) return;
             int id = checkedIds.get(0);
-            if (id == R.id.chip_1h) viewModel.setDuration(1, currentProduct);
-            else if (id == R.id.chip_2h) viewModel.setDuration(2, currentProduct);
-            else if (id == R.id.chip_3h) viewModel.setDuration(3, currentProduct);
-            else if (id == R.id.chip_1d) viewModel.setDuration(1, currentProduct);
+            if (id == R.id.chip_1h) viewModel.setDuration(1, PriceUnit.HOUR, currentProduct);
+            else if (id == R.id.chip_2h) viewModel.setDuration(2, PriceUnit.HOUR, currentProduct);
+            else if (id == R.id.chip_3h) viewModel.setDuration(3, PriceUnit.HOUR, currentProduct);
+            else if (id == R.id.chip_6h) viewModel.setDuration(6, PriceUnit.HOUR, currentProduct);
+            else if (id == R.id.chip_1d) viewModel.setDuration(1, PriceUnit.DAY, currentProduct);
+        });
+
+        // Long-press hero image or card to toggle Wishlist bookmark (FR-17)
+        binding.imgHero.setOnLongClickListener(v -> {
+            viewModel.toggleWishlist(productId);
+            return true;
+        });
+        viewModel.isBookmarkedLive(productId).observe(getViewLifecycleOwner(), count -> {
+            if (count != null && count > 0) {
+                binding.tvCondition.setText(currentProduct != null ? currentProduct.getCondition() + " condition • ★ Saved" : "★ Saved");
+            }
         });
 
         binding.btnRequestRental.setOnClickListener(v -> {
@@ -141,6 +153,14 @@ public class ProductDetailsFragment extends Fragment {
                 binding.btnRequestRental.setEnabled(false);
                 binding.btnRequestRental.setText("Processing...");
                 viewModel.requestRental(currentProduct, false);
+            }
+        });
+
+        viewModel.getRequestError().observe(getViewLifecycleOwner(), err -> {
+            if (err != null && !err.isEmpty()) {
+                binding.btnRequestRental.setEnabled(true);
+                binding.btnRequestRental.setText(R.string.product_request_button);
+                com.google.android.material.snackbar.Snackbar.make(view, err, com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();
             }
         });
 
