@@ -28,6 +28,7 @@ public class Rental {
     private boolean qrUsed = false;
     private boolean settled = false;
     @NonNull private String transactionId = "";
+    @NonNull private String declineReason = "";
     @NonNull private String beforePhotoPath = "";
     @NonNull private String afterPhotoPath = "";
     private boolean urgent = false;
@@ -111,6 +112,9 @@ public class Rental {
 
     @NonNull public String getTransactionId() { return transactionId; }
     public void setTransactionId(@NonNull String transactionId) { this.transactionId = transactionId != null ? transactionId : ""; }
+
+    @NonNull public String getDeclineReason() { return declineReason; }
+    public void setDeclineReason(@NonNull String declineReason) { this.declineReason = declineReason != null ? declineReason : ""; }
 
     @NonNull public String getBeforePhotoPath() { return beforePhotoPath; }
     public void setBeforePhotoPath(@NonNull String beforePhotoPath) { this.beforePhotoPath = beforePhotoPath; }

@@ -104,4 +104,49 @@ public class ProposalFeaturesTest {
         assertNotNull(new AuthenticationException("locked").getMessage());
         assertNotNull(new SlotUnavailableException("busy").getMessage());
     }
+
+    @Test
+    public void testMember1StudentProfileAndBlindReview() {
+        com.borrowbox.app.model.Student s = new com.borrowbox.app.model.Student();
+        s.setBatch("65th");
+        s.setSemester("Spring 2026");
+        s.setAvatarUrl("content://media/avatar.jpg");
+        s.setPhoneVisible(false);
+        assertEquals("65th", s.getBatch());
+        assertEquals("Spring 2026", s.getSemester());
+        assertEquals("content://media/avatar.jpg", s.getAvatarUrl());
+        assertFalse(s.isPhoneVisible());
+
+        com.borrowbox.app.model.Rating rating = new com.borrowbox.app.model.Rating(
+                1L, 10L, 1L, 2L, 5, "Punctual handover", System.currentTimeMillis());
+        assertFalse(rating.isRevealed());
+        rating.setRevealed(true);
+        assertTrue(rating.isRevealed());
+    }
+
+    @Test
+    public void testMember3EmergencySosAndRentalLifecycle() {
+        long now = 2_000_000L;
+        com.borrowbox.app.model.EmergencyRequest sos = new com.borrowbox.app.model.EmergencyRequest(
+                1L, "Muhammad Tanjeem", "Electronics", "Charger",
+                "DIU Library", 500, 30, now);
+        assertEquals(com.borrowbox.app.model.EmergencyRequest.STATUS_OPEN, sos.getStatus());
+        assertFalse(sos.isExpired(now + 10 * 60_000L));
+        assertTrue(sos.isExpired(now + 30 * 60_000L));
+
+        assertTrue(com.borrowbox.app.domain.RentalStateMachine.canTransition(
+                com.borrowbox.app.model.RentalStatus.REQUESTED,
+                com.borrowbox.app.model.RentalStatus.EXPIRED));
+        assertTrue(com.borrowbox.app.domain.RentalStateMachine.canTransition(
+                com.borrowbox.app.model.RentalStatus.RETURNED,
+                com.borrowbox.app.model.RentalStatus.COMPLETED));
+
+        com.borrowbox.app.model.Product prod = new com.borrowbox.app.model.Product();
+        prod.setTags("usb-c, fast-charger, lab");
+        assertTrue(prod.getTags().contains("usb-c"));
+
+        com.borrowbox.app.model.Rental rental = new com.borrowbox.app.model.Rental();
+        rental.setDeclineReason("Currently in lab exam");
+        assertEquals("Currently in lab exam", rental.getDeclineReason());
+    }
 }

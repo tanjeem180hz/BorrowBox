@@ -26,6 +26,9 @@ public class RentalsViewModel extends AndroidViewModel {
         this.rentalRepository = provider.getRentalRepository();
         this.productRepository = provider.getProductRepository();
         this.sessionManager = new SessionManager(application);
+        if (this.rentalRepository instanceof com.borrowbox.app.data.repository.LocalRentalRepository) {
+            ((com.borrowbox.app.data.repository.LocalRentalRepository) this.rentalRepository).expireStaleRequests();
+        }
     }
 
     public long getCurrentUserId() {
@@ -57,9 +60,14 @@ public class RentalsViewModel extends AndroidViewModel {
     }
 
     public void rejectRequest(Rental rental) {
+        rejectRequestWithReason(rental, "");
+    }
+
+    public void rejectRequestWithReason(Rental rental, String reason) {
         if (rental == null) return;
         RentalStateMachine.validateTransition(rental.getStatus(), RentalStatus.REJECTED);
         rental.setStatus(RentalStatus.REJECTED);
+        rental.setDeclineReason(reason != null ? reason.trim() : "");
         rentalRepository.updateRental(rental);
     }
 

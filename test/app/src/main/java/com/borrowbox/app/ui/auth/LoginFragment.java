@@ -67,6 +67,8 @@ public class LoginFragment extends Fragment {
 
         binding.btnGuestBrowse.setOnClickListener(v -> viewModel.continueAsGuest());
 
+        binding.tvForgotPassword.setOnClickListener(v -> showPasswordResetDialog());
+
         viewModel.getAuthSuccess().observe(getViewLifecycleOwner(), success -> {
             if (Boolean.TRUE.equals(success)) {
                 String role = viewModel.getUserRole().getValue();
@@ -94,6 +96,56 @@ public class LoginFragment extends Fragment {
         viewModel.getLoading().observe(getViewLifecycleOwner(), loading -> {
             binding.btnLogin.setEnabled(!Boolean.TRUE.equals(loading));
         });
+    }
+
+    private void showPasswordResetDialog() {
+        android.widget.LinearLayout layout = new android.widget.LinearLayout(requireContext());
+        layout.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        layout.setPadding(pad, pad, pad, 0);
+
+        android.widget.EditText etResetEmail = new android.widget.EditText(requireContext());
+        etResetEmail.setHint("Verified University Email (@diu.edu.bd)");
+        layout.addView(etResetEmail);
+
+        android.widget.EditText etNewPass = new android.widget.EditText(requireContext());
+        etNewPass.setHint("New Password (8+ chars, letter + digit)");
+        etNewPass.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        layout.addView(etNewPass);
+
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Password Recovery")
+                .setMessage("Enter your registered university email to reset your password.")
+                .setView(layout)
+                .setPositiveButton("Reset Password", (d, w) -> {
+                    String resetEmail = etResetEmail.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
+                    String newPass = etNewPass.getText().toString();
+                    if (!AuthViewModel.isStrongPassword(newPass)) {
+                        android.widget.Toast.makeText(requireContext(), "Password must be >= 8 chars with letter + digit", android.widget.Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    com.borrowbox.app.util.AppExecutors.getInstance().diskIO().execute(() -> {
+                        com.borrowbox.app.data.local.AppDatabase db =
+                                com.borrowbox.app.data.repository.RepositoryProvider.getInstance(requireContext()).getDatabase();
+                        com.borrowbox.app.model.Student s = db.studentDao().getStudentByEmail(resetEmail);
+                        if (s == null) {
+                            com.borrowbox.app.util.AppExecutors.getInstance().mainThread().execute(() ->
+                                    android.widget.Toast.makeText(requireContext(), "No account found for: " + resetEmail, android.widget.Toast.LENGTH_SHORT).show());
+                            return;
+                        }
+                        String newSalt = com.borrowbox.app.util.SecurityUtils.generateSalt();
+                        String newHash = com.borrowbox.app.util.SecurityUtils.hashPassword(newPass, newSalt);
+                        s.setSalt(newSalt);
+                        s.setPasswordHash(newHash);
+                        db.studentDao().update(s);
+                        db.auditLogDao().insert(new com.borrowbox.app.model.AuditLog(
+                                s.getId(), "PASSWORD_RESET", "Password reset via verified email: " + resetEmail, System.currentTimeMillis()));
+                        com.borrowbox.app.util.AppExecutors.getInstance().mainThread().execute(() ->
+                                android.widget.Toast.makeText(requireContext(), "Password reset successful! You can sign in now.", android.widget.Toast.LENGTH_LONG).show());
+                    });
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     @Override

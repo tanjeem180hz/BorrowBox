@@ -91,19 +91,44 @@ public class RatingFragment extends Fragment {
         RatingRepository ratingRepository = RepositoryProvider.getInstance(requireContext()).getRatingRepository();
 
         long fromUserId = sessionManager.getLoggedInUserId();
-        long toUserId = currentRental != null ? currentRental.getOwnerId() : 2L;
+        long toUserId = 2L;
+        if (currentRental != null) {
+            toUserId = (fromUserId == currentRental.getBorrowerId())
+                    ? currentRental.getOwnerId()
+                    : currentRental.getBorrowerId();
+        }
 
-        String comment = binding.chipSmooth.isChecked() ?
-                getString(R.string.rating_chip_smooth) : getString(R.string.rating_chip_recommended);
+        String written = binding.etWrittenReview.getText() != null
+                ? binding.etWrittenReview.getText().toString().trim() : "";
+        String chipComment = binding.chipSmooth.isChecked()
+                ? getString(R.string.rating_chip_smooth)
+                : (binding.chipOntime.isChecked() ? getString(R.string.rating_chip_ontime) : getString(R.string.rating_chip_recommended));
+        String comment = !written.isEmpty() ? written : chipComment;
 
         Rating rating = new Rating(0, rentalId, fromUserId, toUserId, selectedStars, comment, System.currentTimeMillis());
-        ratingRepository.insertRating(rating);
 
-        // Update target user's Trust Score in database (one-shot on diskIO using SRS FR-39 formula)
+        // Mutual blind review + SRS FR-39 Trust Score update (one-shot on diskIO)
+        final long targetId = toUserId;
         com.borrowbox.app.util.AppExecutors.getInstance().diskIO().execute(() -> {
-            com.borrowbox.app.data.local.StudentDao studentDao =
-                    RepositoryProvider.getInstance(requireContext()).getDatabase().studentDao();
-            Student student = studentDao.getStudentById(toUserId);
+            com.borrowbox.app.data.local.AppDatabase db =
+                    RepositoryProvider.getInstance(requireContext()).getDatabase();
+            java.util.List<Rating> existing = db.ratingDao().getRatingsForRentalSync(rentalId);
+            boolean peerRated = false;
+            if (existing != null) {
+                for (Rating r : existing) {
+                    if (r.getFromUserId() != fromUserId) {
+                        peerRated = true;
+                        break;
+                    }
+                }
+            }
+            rating.setRevealed(peerRated);
+            db.ratingDao().insert(rating);
+            if (peerRated) {
+                db.ratingDao().revealRatingsForRental(rentalId);
+            }
+
+            Student student = db.studentDao().getStudentById(targetId);
             if (student != null) {
                 int newCompletions = student.getCompletedRentals() + 1;
                 int newRatingCount = student.getRatingCount() + 1;
@@ -122,7 +147,7 @@ public class RatingFragment extends Fragment {
         });
 
         if (getView() != null) {
-            Snackbar.make(getView(), "Review submitted successfully!", Snackbar.LENGTH_SHORT).show();
+            Snackbar.make(getView(), "Review submitted! Revealed once both parties complete blind review.", Snackbar.LENGTH_LONG).show();
             Navigation.findNavController(getView()).navigate(R.id.nav_rentals);
         }
     }

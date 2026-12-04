@@ -18,6 +18,19 @@ public class ProfileFragment extends Fragment {
 
     private FragmentProfileBinding binding;
     private ProfileViewModel viewModel;
+    private com.borrowbox.app.model.Student activeStudent;
+
+    private final androidx.activity.result.ActivityResultLauncher<String> avatarPickerLauncher =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null && activeStudent != null && isAdded()) {
+                    activeStudent.setAvatarUrl(uri.toString());
+                    com.borrowbox.app.data.repository.RepositoryProvider.getInstance(requireContext())
+                            .getUserRepository().updateStudent(activeStudent);
+                    if (getView() != null) {
+                        Snackbar.make(getView(), "Avatar photo updated!", Snackbar.LENGTH_SHORT).show();
+                    }
+                }
+            });
 
     @Nullable
     @Override
@@ -37,13 +50,15 @@ public class ProfileFragment extends Fragment {
 
         viewModel.getCurrentStudentLive().observe(getViewLifecycleOwner(), student -> {
             if (student != null) {
+                activeStudent = student;
                 String name = student.getName() != null && !student.getName().trim().isEmpty()
                         ? student.getName().trim() : "Student";
                 binding.tvStudentName.setText(name);
                 binding.tvAvatar.setText(name.substring(0, 1).toUpperCase(java.util.Locale.ROOT));
                 String phoneText = student.isPhoneVisible() && !student.getPhone().isEmpty()
                         ? " • " + student.getPhone() : " • Phone Hidden";
-                binding.tvStudentMeta.setText("ID: " + student.getStudentId() + " • " + student.getDepartment() + phoneText);
+                binding.tvStudentMeta.setText("ID: " + student.getStudentId() + " • " + student.getDepartment()
+                        + " (" + student.getBatch() + ", " + student.getSemester() + ")" + phoneText);
 
                 boolean isTrustedPeer = com.borrowbox.app.domain.TrustScoreEngine.isTrustedCampusPeer(
                         student.getTrustScore(), student.getCompletedRentals());
@@ -55,6 +70,7 @@ public class ProfileFragment extends Fragment {
                 binding.trustProgressView.animateProgress(student.getTrustScore());
 
                 binding.btnEditProfile.setOnClickListener(v -> showEditProfileDialog(student));
+                binding.tvAvatar.setOnClickListener(v -> avatarPickerLauncher.launch("image/*"));
             }
         });
 
@@ -113,6 +129,16 @@ public class ProfileFragment extends Fragment {
         etDept.setText(student.getDepartment());
         layout.addView(etDept);
 
+        android.widget.EditText etBatch = new android.widget.EditText(requireContext());
+        etBatch.setHint("Batch (e.g. 65th)");
+        etBatch.setText(student.getBatch());
+        layout.addView(etBatch);
+
+        android.widget.EditText etSemester = new android.widget.EditText(requireContext());
+        etSemester.setHint("Semester (e.g. Spring 2026)");
+        etSemester.setText(student.getSemester());
+        layout.addView(etSemester);
+
         android.widget.EditText etPhone = new android.widget.EditText(requireContext());
         etPhone.setHint("Mobile Number");
         etPhone.setText(student.getPhone());
@@ -129,9 +155,13 @@ public class ProfileFragment extends Fragment {
                 .setPositiveButton("Save", (d, w) -> {
                     String newName = etName.getText().toString().trim();
                     String newDept = etDept.getText().toString().trim();
+                    String newBatch = etBatch.getText().toString().trim();
+                    String newSem = etSemester.getText().toString().trim();
                     String newPhone = etPhone.getText().toString().trim();
                     if (!newName.isEmpty()) student.setName(newName);
                     if (!newDept.isEmpty()) student.setDepartment(newDept);
+                    if (!newBatch.isEmpty()) student.setBatch(newBatch);
+                    if (!newSem.isEmpty()) student.setSemester(newSem);
                     student.setPhone(newPhone);
                     student.setPhoneVisible(swPhone.isChecked());
                     com.borrowbox.app.data.repository.RepositoryProvider.getInstance(requireContext())
@@ -140,12 +170,19 @@ public class ProfileFragment extends Fragment {
                         Snackbar.make(getView(), "Profile updated!", Snackbar.LENGTH_SHORT).show();
                     }
                 })
+                .setNeutralButton("Change Avatar", (d, w) -> avatarPickerLauncher.launch("image/*"))
                 .setNegativeButton("Cancel", null)
                 .show();
     }
 
     private void showLedgerAndNotificationsDialog() {
-        String[] options = {"Open Notification Centre", "Report an Incident / Dispute", "View My Dispute Status", "View Financial Ledger Summary"};
+        String[] options = {
+                "Open Notification Centre",
+                "Report an Incident / Dispute",
+                "View My Dispute Status",
+                "View Financial Ledger Summary",
+                "View Account Audit Log"
+        };
         new androidx.appcompat.app.AlertDialog.Builder(requireContext())
                 .setTitle("Account Tools")
                 .setItems(options, (d, which) -> {
@@ -155,7 +192,7 @@ public class ProfileFragment extends Fragment {
                         startActivity(com.borrowbox.app.ui.dispute.ReportIncidentActivity.createIntent(requireContext(), 1L, "Damaged Gear"));
                     } else if (which == 2) {
                         startActivity(new android.content.Intent(requireContext(), com.borrowbox.app.ui.dispute.ReportStatusActivity.class));
-                    } else {
+                    } else if (which == 3) {
                         com.borrowbox.app.data.repository.RepositoryProvider provider =
                                 com.borrowbox.app.data.repository.RepositoryProvider.getInstance(requireContext());
                         long uid = new com.borrowbox.app.data.local.SessionManager(requireContext()).getLoggedInUserId();
@@ -171,6 +208,30 @@ public class ProfileFragment extends Fragment {
                                     .setTitle("Financial Ledger")
                                     .setMessage("Completed Transactions: " + count + "\nTotal Settled Amount: ৳" + totalSpent)
                                     .setPositiveButton("OK", null)
+                                    .show();
+                        });
+                    } else {
+                        com.borrowbox.app.data.repository.RepositoryProvider provider =
+                                com.borrowbox.app.data.repository.RepositoryProvider.getInstance(requireContext());
+                        long uid = new com.borrowbox.app.data.local.SessionManager(requireContext()).getLoggedInUserId();
+                        provider.getDatabase().auditLogDao().getLogsForUserLive(uid).observe(getViewLifecycleOwner(), logs -> {
+                            StringBuilder sb = new StringBuilder();
+                            if (logs == null || logs.isEmpty()) {
+                                sb.append("No account audit entries recorded yet.");
+                            } else {
+                                java.text.SimpleDateFormat fmt = new java.text.SimpleDateFormat("MMM dd, HH:mm", java.util.Locale.getDefault());
+                                int limit = Math.min(10, logs.size());
+                                for (int i = 0; i < limit; i++) {
+                                    com.borrowbox.app.model.AuditLog log = logs.get(i);
+                                    sb.append("• [").append(log.getAction()).append("] ")
+                                            .append(fmt.format(new java.util.Date(log.getTimestamp())))
+                                            .append("\n  ").append(log.getDetails()).append("\n");
+                                }
+                            }
+                            new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                                    .setTitle("Account Audit Log (FR-08)")
+                                    .setMessage(sb.toString().trim())
+                                    .setPositiveButton("Close", null)
                                     .show();
                         });
                     }

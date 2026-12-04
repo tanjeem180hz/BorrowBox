@@ -6,6 +6,8 @@ public enum RentalStatus {
     ACTIVE,
     OVERDUE,
     RETURNED,
+    COMPLETED,
     REJECTED,
+    EXPIRED,
     CANCELLED
 }

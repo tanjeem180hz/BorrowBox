@@ -21,6 +21,7 @@ public class Product {
     @NonNull private String name = "";
     @NonNull private String brand = "";
     @NonNull private String model = "";
+    @NonNull private String tags = "";
     @NonNull private String category = "Electronics";
     @NonNull private String description = "";
     private int price = 20; // in BDT
@@ -117,6 +118,9 @@ public class Product {
 
     @NonNull public String getModel() { return model; }
     public void setModel(@NonNull String model) { this.model = model != null ? model : ""; }
+
+    @NonNull public String getTags() { return tags; }
+    public void setTags(@NonNull String tags) { this.tags = tags != null ? tags : ""; }
 
     @NonNull public String getCategory() { return category; }
     public void setCategory(@NonNull String category) { this.category = category; }

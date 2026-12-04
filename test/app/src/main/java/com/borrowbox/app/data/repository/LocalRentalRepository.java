@@ -70,4 +70,19 @@ public class LocalRentalRepository implements RentalRepository {
     public void updateRental(Rental rental) {
         executors.diskIO().execute(() -> rentalDao.update(rental));
     }
+
+    public void expireStaleRequests() {
+        executors.diskIO().execute(() -> {
+            long threshold = System.currentTimeMillis() - (30 * 60 * 1000L);
+            List<Rental> expired = rentalDao.getExpiredPendingRequestsSync(threshold);
+            if (expired != null) {
+                for (Rental r : expired) {
+                    if (com.borrowbox.app.domain.RentalStateMachine.canTransition(r.getStatus(), com.borrowbox.app.model.RentalStatus.EXPIRED)) {
+                        r.setStatus(com.borrowbox.app.model.RentalStatus.EXPIRED);
+                        rentalDao.update(r);
+                    }
+                }
+            }
+        });
+    }
 }

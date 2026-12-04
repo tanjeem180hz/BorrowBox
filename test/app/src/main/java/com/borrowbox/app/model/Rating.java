@@ -15,6 +15,7 @@ public class Rating {
     private long toUserId;
     private int stars = 5;
     @NonNull private String comment = "";
+    private boolean revealed = false;
     private long createdAt;
 
     public Rating() {
@@ -49,6 +50,9 @@ public class Rating {
 
     @NonNull public String getComment() { return comment; }
     public void setComment(@NonNull String comment) { this.comment = comment; }
+
+    public boolean isRevealed() { return revealed; }
+    public void setRevealed(boolean revealed) { this.revealed = revealed; }
 
     public long getCreatedAt() { return createdAt; }
     public void setCreatedAt(long createdAt) { this.createdAt = createdAt; }

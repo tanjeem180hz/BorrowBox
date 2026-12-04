@@ -39,6 +39,8 @@ public class HomeViewModel extends AndroidViewModel {
     private final MutableLiveData<Boolean> availableOnly = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> wishlistOnly = new MutableLiveData<>(false);
     private final MutableLiveData<String> conditionFilter = new MutableLiveData<>("All");
+    private final MutableLiveData<Double> minPriceFilter = new MutableLiveData<>(0.0);
+    private final MutableLiveData<Double> maxPriceFilter = new MutableLiveData<>(Double.MAX_VALUE);
     private final MutableLiveData<SortMode> sortMode = new MutableLiveData<>(SortMode.NEWEST);
     private final MediatorLiveData<List<Product>> filteredProducts = new MediatorLiveData<>();
     private final MutableLiveData<Long> currentUserIdLive = new MutableLiveData<>();
@@ -77,6 +79,8 @@ public class HomeViewModel extends AndroidViewModel {
         filteredProducts.addSource(availableOnly, a -> trigger.run());
         filteredProducts.addSource(wishlistOnly, w -> trigger.run());
         filteredProducts.addSource(conditionFilter, cf -> trigger.run());
+        filteredProducts.addSource(minPriceFilter, mp -> trigger.run());
+        filteredProducts.addSource(maxPriceFilter, mp -> trigger.run());
         filteredProducts.addSource(sortMode, sm -> trigger.run());
         filteredProducts.addSource(wishlistIdsLive, ids -> trigger.run());
     }
@@ -113,6 +117,11 @@ public class HomeViewModel extends AndroidViewModel {
         conditionFilter.setValue(condition);
     }
 
+    public void setPriceRange(double min, double max) {
+        minPriceFilter.setValue(min);
+        maxPriceFilter.setValue(max);
+    }
+
     public void setSortMode(SortMode mode) {
         sortMode.setValue(mode);
     }
@@ -141,20 +150,24 @@ public class HomeViewModel extends AndroidViewModel {
         List<Product> result = new ArrayList<>();
         String normalizedQuery = query != null ? query.trim().toLowerCase(Locale.ROOT) : "";
         boolean isAllCategory = category == null || "All".equalsIgnoreCase(category);
-        boolean isAllCondition = condFilter == null || "All".equalsIgnoreCase(condFilter);
+        boolean isAllCondition = condFilter == null || "All".equalsIgnoreCase(condFilter) || "Any".equalsIgnoreCase(condFilter);
+        double minP = minPriceFilter.getValue() != null ? minPriceFilter.getValue() : 0.0;
+        double maxP = maxPriceFilter.getValue() != null ? maxPriceFilter.getValue() : Double.MAX_VALUE;
 
         for (Product product : list) {
             boolean matchesCategory = isAllCategory || product.getCategory().equalsIgnoreCase(category);
             boolean matchesAvail = !onlyAvailable || product.isAvailable();
             boolean matchesWishlist = !onlyWishlist || bookmarked.contains(product.getId());
             boolean matchesCondition = isAllCondition || product.getCondition().equalsIgnoreCase(condFilter);
+            boolean matchesPrice = product.getPrice() >= minP && product.getPrice() <= maxP;
             boolean matchesQuery = normalizedQuery.isEmpty()
                     || product.getName().toLowerCase(Locale.ROOT).contains(normalizedQuery)
                     || product.getDescription().toLowerCase(Locale.ROOT).contains(normalizedQuery)
                     || product.getBrand().toLowerCase(Locale.ROOT).contains(normalizedQuery)
-                    || product.getModel().toLowerCase(Locale.ROOT).contains(normalizedQuery);
+                    || product.getModel().toLowerCase(Locale.ROOT).contains(normalizedQuery)
+                    || product.getTags().toLowerCase(Locale.ROOT).contains(normalizedQuery);
 
-            if (matchesCategory && matchesAvail && matchesWishlist && matchesCondition && matchesQuery) {
+            if (matchesCategory && matchesAvail && matchesWishlist && matchesCondition && matchesPrice && matchesQuery) {
                 result.add(product);
             }
         }

@@ -42,7 +42,7 @@ public interface RentalDao {
     @Query("SELECT * FROM rentals WHERE (borrowerId = :userId OR ownerId = :userId) AND status IN ('ACTIVE', 'OVERDUE') ORDER BY id DESC")
     LiveData<List<Rental>> getActiveRentalsLive(long userId);
 
-    @Query("SELECT * FROM rentals WHERE (borrowerId = :userId OR ownerId = :userId) AND status IN ('RETURNED', 'REJECTED', 'CANCELLED') ORDER BY id DESC")
+    @Query("SELECT * FROM rentals WHERE (borrowerId = :userId OR ownerId = :userId) AND status IN ('RETURNED', 'COMPLETED', 'REJECTED', 'EXPIRED', 'CANCELLED') ORDER BY id DESC")
     LiveData<List<Rental>> getHistoryRentalsLive(long userId);
 
     @Query("SELECT COUNT(*) FROM rentals WHERE status IN ('ACTIVE', 'OVERDUE')")

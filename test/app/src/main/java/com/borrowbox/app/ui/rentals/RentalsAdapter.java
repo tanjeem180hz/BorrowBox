@@ -70,9 +70,17 @@ public class RentalsAdapter extends ListAdapter<Rental, RentalsAdapter.RentalVie
             binding.tvStatusBadge.setText(rental.getStatus().name());
 
             String unit = rental.getDurationUnit().name().toLowerCase(java.util.Locale.ROOT);
-            binding.tvRentalDetails.setText(rental.getDurationValue() + " " + unit + "(s) • "
-                    + CurrencyUtils.format(rental.getTotalCost()) + " • Deposit: "
-                    + CurrencyUtils.format(rental.getDeposit()));
+            StringBuilder details = new StringBuilder();
+            details.append(rental.getDurationValue()).append(" ").append(unit).append("(s) • ")
+                    .append(CurrencyUtils.format(rental.getTotalCost())).append(" • Deposit: ")
+                    .append(CurrencyUtils.format(rental.getDeposit()));
+            if (showOwnerActions) {
+                details.append("\nBorrower #").append(rental.getBorrowerId());
+            }
+            if (!rental.getDeclineReason().isEmpty()) {
+                details.append("\nDecline reason: ").append(rental.getDeclineReason());
+            }
+            binding.tvRentalDetails.setText(details.toString());
 
             if (rental.isUrgent()) {
                 binding.tvUrgentIndicator.setVisibility(View.VISIBLE);

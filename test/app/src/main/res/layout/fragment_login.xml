@@ -143,13 +143,26 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <TextView
+            android:id="@+id/tv_forgot_password"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xs"
+            android:paddingVertical="4dp"
+            android:text="Forgot Password?"
+            android:textColor="@color/brand_primary"
+            android:textSize="@dimen/text_caption"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/til_password" />
+
+        <TextView
             android:id="@+id/tv_error"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_sm"
             android:textColor="@color/danger"
             android:visibility="gone"
-            app:layout_constraintTop_toBottomOf="@id/til_password" />
+            app:layout_constraintTop_toBottomOf="@id/tv_forgot_password" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_login"

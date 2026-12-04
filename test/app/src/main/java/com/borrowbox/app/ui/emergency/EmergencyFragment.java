@@ -107,6 +107,92 @@ public class EmergencyFragment extends Fragment {
             else if (id == R.id.chip_hdmi) selectedKeyword = "HDMI";
             filterEmergencyList(selectedKeyword);
         });
+
+        binding.btnBroadcastSos.setOnClickListener(v -> broadcastEmergencySos(sessionManager));
+        binding.btnViewSosFeed.setOnClickListener(v -> showActiveSosDialog(sessionManager));
+    }
+
+    private void broadcastEmergencySos(com.borrowbox.app.data.local.SessionManager sessionManager) {
+        if (sessionManager.isGuest()) {
+            Snackbar.make(requireView(), "Sign in to broadcast an SOS request.", Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+        long uid = sessionManager.getLoggedInUserId();
+        String zone = sessionManager.getUserLocationName();
+        com.borrowbox.app.util.AppExecutors.getInstance().diskIO().execute(() -> {
+            com.borrowbox.app.data.local.AppDatabase db =
+                    RepositoryProvider.getInstance(requireContext()).getDatabase();
+            com.borrowbox.app.model.Student me = db.studentDao().getStudentById(uid);
+            String myName = me != null ? me.getName() : "DIU Student";
+            long now = System.currentTimeMillis();
+            db.emergencyRequestDao().expireOldSosRequests(now);
+
+            com.borrowbox.app.model.EmergencyRequest sos = new com.borrowbox.app.model.EmergencyRequest(
+                    uid, myName, selectedKeyword, selectedKeyword, zone, 500,
+                    com.borrowbox.app.model.EmergencyRequest.DEFAULT_VALIDITY_MINUTES, now);
+            db.emergencyRequestDao().insert(sos);
+
+            com.borrowbox.app.model.NotificationModel notif = new com.borrowbox.app.model.NotificationModel(
+                    "SOS_" + java.util.UUID.randomUUID().toString().substring(0, 8),
+                    uid,
+                    "Emergency SOS Broadcasted",
+                    "Need " + selectedKeyword + " near " + zone + " (valid 30 min).",
+                    com.borrowbox.app.model.NotificationModel.DEEP_LINK_MAIN,
+                    false,
+                    now
+            );
+            db.notificationDao().insert(notif);
+
+            com.borrowbox.app.util.AppExecutors.getInstance().mainThread().execute(() -> {
+                if (getView() != null) {
+                    Snackbar.make(getView(), "SOS broadcasted to nearby owners (30-min validity)!", Snackbar.LENGTH_LONG).show();
+                }
+            });
+        });
+    }
+
+    private void showActiveSosDialog(com.borrowbox.app.data.local.SessionManager sessionManager) {
+        long now = System.currentTimeMillis();
+        com.borrowbox.app.data.local.AppDatabase db =
+                RepositoryProvider.getInstance(requireContext()).getDatabase();
+        com.borrowbox.app.util.AppExecutors.getInstance().diskIO().execute(() -> db.emergencyRequestDao().expireOldSosRequests(now));
+
+        db.emergencyRequestDao().getActiveSosRequestsLive(now).observe(getViewLifecycleOwner(), list -> {
+            if (list == null || list.isEmpty()) {
+                new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Active SOS Alerts")
+                        .setMessage("No active SOS broadcasts right now.")
+                        .setPositiveButton("OK", null)
+                        .show();
+                return;
+            }
+            String[] labels = new String[list.size()];
+            for (int i = 0; i < list.size(); i++) {
+                com.borrowbox.app.model.EmergencyRequest r = list.get(i);
+                long minsLeft = Math.max(1, (r.getExpiresAt() - System.currentTimeMillis()) / 60_000L);
+                labels[i] = r.getKeyword() + " • " + r.getRequesterName() + " (" + r.getCampusZone() + ", " + minsLeft + "m left)";
+            }
+            new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Tap to Accept SOS Broadcast")
+                    .setItems(labels, (d, which) -> {
+                        com.borrowbox.app.model.EmergencyRequest selected = list.get(which);
+                        long ownerId = sessionManager.getLoggedInUserId();
+                        if (selected.getRequesterId() == ownerId) {
+                            Snackbar.make(requireView(), "You cannot accept your own SOS.", Snackbar.LENGTH_SHORT).show();
+                            return;
+                        }
+                        com.borrowbox.app.util.AppExecutors.getInstance().diskIO().execute(() -> {
+                            db.emergencyRequestDao().acceptSosRequest(selected.getId(), ownerId, 0L);
+                            com.borrowbox.app.util.AppExecutors.getInstance().mainThread().execute(() -> {
+                                if (getView() != null) {
+                                    Snackbar.make(getView(), "Accepted SOS from " + selected.getRequesterName() + "!", Snackbar.LENGTH_LONG).show();
+                                }
+                            });
+                        });
+                    })
+                    .setNegativeButton("Close", null)
+                    .show();
+        });
     }
 
     private void filterEmergencyList(String keyword) {

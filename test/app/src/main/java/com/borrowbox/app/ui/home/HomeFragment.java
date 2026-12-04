@@ -163,6 +163,26 @@ public class HomeFragment extends Fragment {
             viewModel.setWishlistOnly(isChecked);
         });
 
+        binding.chipFilter.setOnClickListener(v -> {
+            com.borrowbox.app.ui.product.ProductFilterBottomSheet filterSheet =
+                    new com.borrowbox.app.ui.product.ProductFilterBottomSheet();
+            filterSheet.setOnFilterAppliedListener((minPrice, maxPrice, condition, sortOrder) -> {
+                viewModel.setPriceRange(minPrice, maxPrice);
+                viewModel.setConditionFilter(condition);
+                if (sortOrder == com.borrowbox.app.ui.product.ProductFilterBottomSheet.SORT_PRICE_LOW_HIGH) {
+                    viewModel.setSortMode(HomeViewModel.SortMode.PRICE_ASC);
+                    binding.chipSort.setText("Sort: Low→High");
+                } else if (sortOrder == com.borrowbox.app.ui.product.ProductFilterBottomSheet.SORT_PRICE_HIGH_LOW) {
+                    viewModel.setSortMode(HomeViewModel.SortMode.PRICE_DESC);
+                    binding.chipSort.setText("Sort: High→Low");
+                } else {
+                    viewModel.setSortMode(HomeViewModel.SortMode.NEWEST);
+                    binding.chipSort.setText("Sort: Newest");
+                }
+            });
+            filterSheet.show(getChildFragmentManager(), "ProductFilterBottomSheet");
+        });
+
         binding.chipSort.setOnClickListener(v -> {
             String[] options = {"Newest", "Price: Low to High", "Price: High to Low", "Nearest Campus Spot"};
             new androidx.appcompat.app.AlertDialog.Builder(requireContext())

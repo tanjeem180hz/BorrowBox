@@ -10,6 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 import com.borrowbox.app.model.AuditLog;
 import com.borrowbox.app.model.ChatMessage;
 import com.borrowbox.app.model.Dispute;
+import com.borrowbox.app.model.EmergencyRequest;
 import com.borrowbox.app.model.NotificationModel;
 import com.borrowbox.app.model.Payment;
 import com.borrowbox.app.model.Product;
@@ -32,9 +33,10 @@ import com.borrowbox.app.util.AppExecutors;
                 ProductCondition.class,
                 NotificationModel.class,
                 AuditLog.class,
-                WishlistItem.class
+                WishlistItem.class,
+                EmergencyRequest.class
         },
-        version = 5,
+        version = 6,
         exportSchema = false
 )
 @TypeConverters({Converters.class})
@@ -54,6 +56,7 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract NotificationDao notificationDao();
     public abstract AuditLogDao auditLogDao();
     public abstract WishlistDao wishlistDao();
+    public abstract EmergencyRequestDao emergencyRequestDao();
 
     public static AppDatabase getInstance(final Context context) {
         if (instance == null) {

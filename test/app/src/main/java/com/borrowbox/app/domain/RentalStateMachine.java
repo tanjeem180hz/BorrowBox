@@ -20,6 +20,7 @@ public final class RentalStateMachine {
             case REQUESTED:
                 return target == RentalStatus.CONFIRMED
                         || target == RentalStatus.REJECTED
+                        || target == RentalStatus.EXPIRED
                         || target == RentalStatus.CANCELLED;
 
             case CONFIRMED:
@@ -34,7 +35,11 @@ public final class RentalStateMachine {
                 return target == RentalStatus.RETURNED;
 
             case RETURNED:
+                return target == RentalStatus.COMPLETED;
+
+            case COMPLETED:
             case REJECTED:
+            case EXPIRED:
             case CANCELLED:
             default:
                 // Terminal states

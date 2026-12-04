@@ -201,6 +201,24 @@
                 android:text="@string/rating_chip_recommended" />
         </com.google.android.material.chip.ChipGroup>
 
+        <!-- Written Review Input (SRS FR-38) -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/til_written_review"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_md"
+            android:hint="Write an optional review (punctuality, condition, communication)…"
+            app:layout_constraintTop_toBottomOf="@id/chip_group_feedback">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_written_review"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textMultiLine"
+                android:minLines="2" />
+        </com.google.android.material.textfield.TextInputLayout>
+
         <!-- Submit Review Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_submit_rating"
@@ -213,7 +231,7 @@
             android:textColor="@color/white"
             app:cornerRadius="@dimen/button_corner_radius"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/chip_group_feedback" />
+            app:layout_constraintTop_toBottomOf="@id/til_written_review" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

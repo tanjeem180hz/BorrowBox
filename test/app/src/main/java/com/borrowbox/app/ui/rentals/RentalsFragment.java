@@ -96,10 +96,20 @@ public class RentalsFragment extends Fragment {
 
             @Override
             public void onReject(Rental rental) {
-                viewModel.rejectRequest(rental);
-                if (getView() != null) {
-                    Snackbar.make(getView(), "Request Rejected.", Snackbar.LENGTH_SHORT).show();
-                }
+                android.widget.EditText etReason = new android.widget.EditText(requireContext());
+                etReason.setHint("Optional reason for declining…");
+                new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Decline Rental Request")
+                        .setView(etReason)
+                        .setPositiveButton("Decline", (d, w) -> {
+                            String reason = etReason.getText() != null ? etReason.getText().toString().trim() : "";
+                            viewModel.rejectRequestWithReason(rental, reason);
+                            if (getView() != null) {
+                                Snackbar.make(getView(), "Request Declined.", Snackbar.LENGTH_SHORT).show();
+                            }
+                        })
+                        .setNegativeButton("Cancel", null)
+                        .show();
             }
         });
         binding.recyclerRentals.setAdapter(adapter);

@@ -111,6 +111,37 @@
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 
+    <!-- SOS Broadcast Actions (SRS FR-25) -->
+    <LinearLayout
+        android:id="@+id/layout_sos_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_sm"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toBottomOf="@id/scroll_chips">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_broadcast_sos"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/spacing_xs"
+            android:backgroundTint="@color/danger"
+            android:text="Broadcast SOS (30m)"
+            android:textColor="@color/white"
+            android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_view_sos_feed"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:text="Active SOS Alerts"
+            android:textColor="@color/brand_primary"
+            android:textSize="12sp" />
+    </LinearLayout>
+
     <TextView
         android:id="@+id/tv_nearby_header"
         android:layout_width="wrap_content"
@@ -121,7 +152,7 @@
         android:textSize="@dimen/text_title"
         android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/scroll_chips" />
+        app:layout_constraintTop_toBottomOf="@id/layout_sos_actions" />
 
     <!-- RecyclerView sorted by distance -->
     <androidx.recyclerview.widget.RecyclerView

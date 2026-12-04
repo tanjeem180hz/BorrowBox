@@ -19,4 +19,10 @@ public interface RatingDao {
 
     @Query("SELECT * FROM ratings WHERE rentalId = :rentalId LIMIT 1")
     Rating getRatingByRentalId(long rentalId);
+
+    @Query("SELECT * FROM ratings WHERE rentalId = :rentalId")
+    List<Rating> getRatingsForRentalSync(long rentalId);
+
+    @Query("UPDATE ratings SET revealed = 1 WHERE rentalId = :rentalId")
+    void revealRatingsForRental(long rentalId);
 }

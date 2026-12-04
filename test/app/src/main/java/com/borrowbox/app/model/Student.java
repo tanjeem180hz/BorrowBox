@@ -16,6 +16,12 @@ public class Student extends User {
     @NonNull
     private String department = "CSE";
     @NonNull
+    private String batch = "65th";
+    @NonNull
+    private String semester = "Spring 2026";
+    @NonNull
+    private String avatarUrl = "";
+    @NonNull
     private String studentId = "";
     private int trustScore = 80;
     private double ratingAverage = 5.0;
@@ -79,6 +85,15 @@ public class Student extends User {
 
     @NonNull public String getDepartment() { return department; }
     public void setDepartment(@NonNull String department) { this.department = department; }
+
+    @NonNull public String getBatch() { return batch; }
+    public void setBatch(@NonNull String batch) { this.batch = batch != null ? batch : ""; }
+
+    @NonNull public String getSemester() { return semester; }
+    public void setSemester(@NonNull String semester) { this.semester = semester != null ? semester : ""; }
+
+    @NonNull public String getAvatarUrl() { return avatarUrl; }
+    public void setAvatarUrl(@NonNull String avatarUrl) { this.avatarUrl = avatarUrl != null ? avatarUrl : ""; }
 
     @NonNull public String getStudentId() { return studentId; }
     public void setStudentId(@NonNull String studentId) { this.studentId = studentId; }
