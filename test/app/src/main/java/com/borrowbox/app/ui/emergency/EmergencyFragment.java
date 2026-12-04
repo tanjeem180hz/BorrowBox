@@ -46,22 +46,46 @@ public class EmergencyFragment extends Fragment {
         ProductRepository productRepository = RepositoryProvider.getInstance(requireContext()).getProductRepository();
         RentalRepository rentalRepository = RepositoryProvider.getInstance(requireContext()).getRentalRepository();
 
+        com.borrowbox.app.data.local.SessionManager sessionManager =
+                new com.borrowbox.app.data.local.SessionManager(requireContext());
+
         adapter = new ProductAdapter(product -> {
+            long currentUserId = sessionManager.getLoggedInUserId();
+            if (sessionManager.isGuest()) {
+                Snackbar.make(view, "Sign in to send an Emergency SOS request.", Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+            if (product.getOwnerId() == currentUserId) {
+                Snackbar.make(view, "You cannot borrow your own listing.", Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+            if (!product.isAvailable()) {
+                Snackbar.make(view, "This item is currently rented out.", Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+
             // Send instant URGENT request
             Rental urgentRental = new Rental();
             urgentRental.setProductId(product.getId());
             urgentRental.setOwnerId(product.getOwnerId());
-            urgentRental.setBorrowerId(1L); // Active student
+            urgentRental.setBorrowerId(currentUserId);
             urgentRental.setDurationValue(2);
             urgentRental.setDurationUnit(product.getPriceUnit());
             urgentRental.setTotalCost(product.getPrice() * 2);
-            urgentRental.setDeposit(200);
+            urgentRental.setDeposit((int) product.getSecurityDeposit());
             urgentRental.setStatus(RentalStatus.CONFIRMED); // Auto-confirmed for urgent demo
-            urgentRental.setConfirmedAt(System.currentTimeMillis());
+            long now = System.currentTimeMillis();
+            urgentRental.setRequestedAt(now);
+            urgentRental.setConfirmedAt(now);
             urgentRental.setQrToken(UUID.randomUUID().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT));
+            urgentRental.setQrCreatedAt(now);
             urgentRental.setUrgent(true);
 
             rentalRepository.createRental(urgentRental, rentalId -> {
+                if (rentalId <= 0) {
+                    Snackbar.make(view, "This item already has an active or pending booking.", Snackbar.LENGTH_SHORT).show();
+                    return;
+                }
                 Snackbar.make(view, "Urgent Request Confirmed! Ready for handover.", Snackbar.LENGTH_SHORT).show();
                 Bundle args = new Bundle();
                 args.putLong("rental_id", rentalId);

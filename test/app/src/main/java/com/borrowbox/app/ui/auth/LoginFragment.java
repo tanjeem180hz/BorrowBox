@@ -65,6 +65,8 @@ public class LoginFragment extends Fragment {
             Navigation.findNavController(view).navigate(R.id.registerFragment);
         });
 
+        binding.btnGuestBrowse.setOnClickListener(v -> viewModel.continueAsGuest());
+
         viewModel.getAuthSuccess().observe(getViewLifecycleOwner(), success -> {
             if (Boolean.TRUE.equals(success)) {
                 String role = viewModel.getUserRole().getValue();

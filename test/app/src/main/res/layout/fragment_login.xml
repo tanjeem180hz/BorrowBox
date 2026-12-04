@@ -167,13 +167,26 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_lg"
-            android:paddingBottom="@dimen/spacing_lg"
             android:text="@string/auth_dont_have_account"
             android:textColor="@color/brand_primary"
             android:textSize="@dimen/text_body"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/btn_login" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_guest_browse"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xs"
+            android:paddingBottom="@dimen/spacing_lg"
+            android:text="Browse Catalog as Guest"
+            android:textColor="@color/muted"
+            android:textSize="@dimen/text_caption"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tv_register_link" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

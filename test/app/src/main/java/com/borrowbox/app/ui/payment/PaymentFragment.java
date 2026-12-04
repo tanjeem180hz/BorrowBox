@@ -72,21 +72,65 @@ public class PaymentFragment extends Fragment {
         });
 
         binding.btnPay.setOnClickListener(v -> {
-            String method = "Cash Handover";
-            if (binding.rbBkash.isChecked()) method = "bKash (Mock)";
-            else if (binding.rbNagad.isChecked()) method = "Nagad (Mock)";
+            com.borrowbox.app.domain.payment.Payable payable;
+            if (binding.rbBkash.isChecked()) {
+                payable = new com.borrowbox.app.domain.payment.BkashSimulator();
+            } else if (binding.rbNagad.isChecked()) {
+                payable = new com.borrowbox.app.domain.payment.NagadSimulator();
+            } else {
+                payable = new com.borrowbox.app.domain.payment.CashRecord();
+            }
 
-            PaymentRepository paymentRepository = RepositoryProvider.getInstance(requireContext()).getPaymentRepository();
-            long userId = currentRental != null ? currentRental.getBorrowerId() : 1L;
+            int rentalCost = (currentRental != null && currentRental.getTotalCost() > 0) ? currentRental.getTotalCost() : 40;
+            int deposit = (currentRental != null && currentRental.getDeposit() > 0) ? currentRental.getDeposit() : 200;
+            int lateFee = 0;
+            if (currentRental != null && currentRental.getReturnedAt() > currentRental.getEndAt() && currentRental.getEndAt() > 0) {
+                lateFee = lateFeePolicy.calculateLateFee(currentRental.getReturnedAt() - currentRental.getEndAt());
+            }
+            int depositRefund = Math.max(0, deposit - lateFee);
+            int netPaid = rentalCost + lateFee;
 
-            Payment payment = new Payment(0, rentalId, userId, finalTotal, "RENTAL_SETTLEMENT", method, "COMPLETED", System.currentTimeMillis());
-            paymentRepository.insertPayment(payment);
+            try {
+                String txnId = payable.pay(finalTotal, "RENTAL-" + rentalId);
+                String refundRef = payable.refund(depositRefund, "DEPOSIT-REFUND-" + rentalId);
 
-            Snackbar.make(view, R.string.payment_success, Snackbar.LENGTH_SHORT).show();
+                PaymentRepository paymentRepository = RepositoryProvider.getInstance(requireContext()).getPaymentRepository();
+                long userId = currentRental != null ? currentRental.getBorrowerId() : 1L;
+                long now = System.currentTimeMillis();
 
-            Bundle args = new Bundle();
-            args.putLong("rental_id", rentalId);
-            Navigation.findNavController(view).navigate(R.id.ratingFragment, args);
+                Payment payment = new Payment(0, rentalId, userId, netPaid, "RENTAL_SETTLEMENT",
+                        payable.getMethodName(), "COMPLETED", now);
+                paymentRepository.insertPayment(payment);
+
+                if (currentRental != null) {
+                    currentRental.setLateFee(lateFee);
+                    currentRental.setSettled(true);
+                    currentRental.setTransactionId(txnId);
+                    rentalRepository.updateRental(currentRental);
+                }
+
+                String invoice = "Transaction ID: " + txnId
+                        + "\nMethod: " + payable.getMethodName()
+                        + "\nBase Rental Fee: " + CurrencyUtils.format(rentalCost)
+                        + "\nLate Fee: " + CurrencyUtils.format(lateFee)
+                        + "\nDeposit Held: " + CurrencyUtils.format(deposit)
+                        + "\nDeposit Refunded: " + CurrencyUtils.format(depositRefund)
+                        + " (" + refundRef + ")"
+                        + "\nNet Paid: " + CurrencyUtils.format(netPaid);
+
+                new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Itemised Settlement Invoice")
+                        .setMessage(invoice)
+                        .setCancelable(false)
+                        .setPositiveButton("Rate Experience", (d, w) -> {
+                            Bundle args = new Bundle();
+                            args.putLong("rental_id", rentalId);
+                            Navigation.findNavController(view).navigate(R.id.ratingFragment, args);
+                        })
+                        .show();
+            } catch (com.borrowbox.app.domain.exception.PaymentFailedException ex) {
+                Snackbar.make(view, ex.getMessage() != null ? ex.getMessage() : "Payment failed", Snackbar.LENGTH_LONG).show();
+            }
         });
     }
 

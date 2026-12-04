@@ -151,8 +151,47 @@ public class HomeFragment extends Fragment {
             else if (id == R.id.chip_camera) viewModel.setCategory("Camera");
         });
 
+        binding.chipAvailableOnly.setOnCheckedChangeListener((btn, isChecked) ->
+                viewModel.setAvailableOnly(isChecked));
+
+        binding.chipWishlist.setOnCheckedChangeListener((btn, isChecked) -> {
+            if (sessionManager.isGuest() && isChecked) {
+                btn.setChecked(false);
+                android.widget.Toast.makeText(requireContext(), "Sign in to view saved wishlist", android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            }
+            viewModel.setWishlistOnly(isChecked);
+        });
+
+        binding.chipSort.setOnClickListener(v -> {
+            String[] options = {"Newest", "Price: Low to High", "Price: High to Low", "Nearest Campus Spot"};
+            new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Sort Equipment")
+                    .setItems(options, (d, which) -> {
+                        if (which == 0) {
+                            viewModel.setSortMode(HomeViewModel.SortMode.NEWEST);
+                            binding.chipSort.setText("Sort: Newest");
+                        } else if (which == 1) {
+                            viewModel.setSortMode(HomeViewModel.SortMode.PRICE_ASC);
+                            binding.chipSort.setText("Sort: Low→High");
+                        } else if (which == 2) {
+                            viewModel.setSortMode(HomeViewModel.SortMode.PRICE_DESC);
+                            binding.chipSort.setText("Sort: High→Low");
+                        } else {
+                            viewModel.setSortMode(HomeViewModel.SortMode.NEAREST);
+                            binding.chipSort.setText("Sort: Nearest");
+                        }
+                    })
+                    .show();
+        });
+
         // Emergency FAB
         binding.fabEmergency.setOnClickListener(v -> {
+            if (sessionManager.isGuest()) {
+                android.widget.Toast.makeText(requireContext(), "Please sign in to send an Emergency SOS request", android.widget.Toast.LENGTH_SHORT).show();
+                Navigation.findNavController(view).navigate(R.id.loginFragment);
+                return;
+            }
             Navigation.findNavController(view).navigate(R.id.emergencyFragment);
         });
     }

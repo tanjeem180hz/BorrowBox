@@ -10,11 +10,25 @@ import java.util.List;
 public class LocalUserRepository implements UserRepository {
 
     private final StudentDao studentDao;
+    private final com.borrowbox.app.data.local.AuditLogDao auditLogDao;
     private final AppExecutors executors;
 
     public LocalUserRepository(StudentDao studentDao, AppExecutors executors) {
+        this(studentDao, null, executors);
+    }
+
+    public LocalUserRepository(StudentDao studentDao,
+                               com.borrowbox.app.data.local.AuditLogDao auditLogDao,
+                               AppExecutors executors) {
         this.studentDao = studentDao;
+        this.auditLogDao = auditLogDao;
         this.executors = executors;
+    }
+
+    private void recordAudit(long userId, String action, String details) {
+        if (auditLogDao != null) {
+            auditLogDao.insert(new com.borrowbox.app.model.AuditLog(userId, action, details, System.currentTimeMillis()));
+        }
     }
 
     @Override
@@ -44,6 +58,7 @@ public class LocalUserRepository implements UserRepository {
             }
             long id = studentDao.insert(student);
             student.setId(id);
+            recordAudit(id, "REGISTER", "Student registered: " + student.getEmail());
             executors.mainThread().execute(() -> callback.onSuccess(student));
         });
     }
@@ -80,9 +95,11 @@ public class LocalUserRepository implements UserRepository {
 
             boolean match = SecurityUtils.verifyPassword(password, student.getSalt(), student.getPasswordHash());
             if (match) {
+                recordAudit(student.getId(), "LOGIN", "Authenticated: " + student.getEmail());
                 final Student authenticated = student;
                 executors.mainThread().execute(() -> callback.onSuccess(authenticated));
             } else {
+                recordAudit(student.getId(), "LOGIN_FAILED", "Wrong password for: " + email);
                 executors.mainThread().execute(() -> callback.onError("Invalid credentials. Please check your email and password."));
             }
         });
@@ -90,7 +107,10 @@ public class LocalUserRepository implements UserRepository {
 
     @Override
     public void updateStudent(Student student) {
-        executors.diskIO().execute(() -> studentDao.update(student));
+        executors.diskIO().execute(() -> {
+            studentDao.update(student);
+            recordAudit(student.getId(), "PROFILE_UPDATE", "Updated profile for: " + student.getEmail());
+        });
     }
 
     @Override

@@ -19,6 +19,8 @@ public class Product {
     @NonNull private String productId = "";
     private long ownerId;
     @NonNull private String name = "";
+    @NonNull private String brand = "";
+    @NonNull private String model = "";
     @NonNull private String category = "Electronics";
     @NonNull private String description = "";
     private int price = 20; // in BDT
@@ -109,6 +111,12 @@ public class Product {
     // Helper alias method for productName requirement
     @NonNull public String getProductName() { return name; }
     public void setProductName(@NonNull String productName) { this.name = productName; }
+
+    @NonNull public String getBrand() { return brand; }
+    public void setBrand(@NonNull String brand) { this.brand = brand != null ? brand : ""; }
+
+    @NonNull public String getModel() { return model; }
+    public void setModel(@NonNull String model) { this.model = model != null ? model : ""; }
 
     @NonNull public String getCategory() { return category; }
     public void setCategory(@NonNull String category) { this.category = category; }

@@ -56,6 +56,11 @@ public class SettingsFragment extends Fragment {
             sessionManager.applyAppTheme();
         });
 
+        binding.switchNotifications.setChecked(sessionManager.isNotificationsEnabled());
+        binding.switchNotifications.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            sessionManager.setNotificationsEnabled(isChecked);
+        });
+
         binding.switchAutoAccept.setChecked(sessionManager.isAutoAcceptEnabled());
         binding.switchAutoAccept.setOnCheckedChangeListener((buttonView, isChecked) -> {
             sessionManager.setAutoAcceptEnabled(isChecked);
@@ -77,10 +82,15 @@ public class SettingsFragment extends Fragment {
             }
         });
 
-        // Admin Console Navigation (SRS Module 5)
-        binding.rowAdminConsole.setOnClickListener(v -> {
-            androidx.navigation.Navigation.findNavController(v).navigate(com.borrowbox.app.R.id.adminDashboardFragment);
-        });
+        // Admin Console Navigation (SRS FR-05 Role-Based Access Control)
+        if (sessionManager.isAdmin()) {
+            binding.rowAdminConsole.setVisibility(View.VISIBLE);
+            binding.rowAdminConsole.setOnClickListener(v -> {
+                androidx.navigation.Navigation.findNavController(v).navigate(com.borrowbox.app.R.id.adminDashboardFragment);
+            });
+        } else {
+            binding.rowAdminConsole.setVisibility(View.GONE);
+        }
     }
 
     @Override

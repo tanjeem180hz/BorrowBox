@@ -53,4 +53,10 @@ public interface RentalDao {
 
     @Query("SELECT COUNT(*) FROM rentals")
     LiveData<Integer> getTotalRentalsCountLive();
+
+    @Query("SELECT COUNT(*) FROM rentals WHERE productId = :productId AND status IN ('REQUESTED', 'CONFIRMED', 'ACTIVE', 'OVERDUE')")
+    int countActiveOrPendingForProduct(long productId);
+
+    @Query("SELECT * FROM rentals WHERE status = 'REQUESTED' AND requestedAt < :expiryThreshold")
+    List<Rental> getExpiredPendingRequestsSync(long expiryThreshold);
 }

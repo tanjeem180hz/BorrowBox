@@ -54,6 +54,8 @@ public class SplashFragment extends Fragment {
                 Navigation.findNavController(view).navigate(R.id.onboardingFragment, null, navOptions);
             } else if (!sessionManager.isLoggedIn()) {
                 Navigation.findNavController(view).navigate(R.id.loginFragment, null, navOptions);
+            } else if (sessionManager.isAdmin()) {
+                Navigation.findNavController(view).navigate(R.id.adminDashboardFragment, null, navOptions);
             } else {
                 Navigation.findNavController(view).navigate(R.id.nav_home, null, navOptions);
             }
