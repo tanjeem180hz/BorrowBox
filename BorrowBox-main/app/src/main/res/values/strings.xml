@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">BorrowBox</string>
+    <string-array name="departments_array">
+        <item>Department of Computer Science &amp; Engineering (CSE)</item>
+        <item>Department of Software Engineering (SWE)</item>
+        <item>Department of Information Technology (IT)</item>
+        <item>Department of Electrical &amp; Electronic Engineering (EEE)</item>
+        <item>Department of Business Administration (BBA)</item>
+        <item>Department of Architecture</item>
+    </string-array>
+</resources>
