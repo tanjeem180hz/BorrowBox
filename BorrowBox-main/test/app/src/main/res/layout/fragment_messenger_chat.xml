@@ -216,6 +216,19 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- BorrowBox Logo Watermark Texture Background -->
+    <ImageView
+        android:layout_width="180dp"
+        android:layout_height="180dp"
+        android:alpha="0.06"
+        android:contentDescription="BorrowBox Logo Texture"
+        android:src="@drawable/ic_borrowbox_logo"
+        app:layout_constraintBottom_toTopOf="@id/layout_typing_indicator"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/card_product_context"
+        app:tint="@color/brand_primary" />
+
     <!-- Chat Messages RecyclerView -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_chat_messages"
