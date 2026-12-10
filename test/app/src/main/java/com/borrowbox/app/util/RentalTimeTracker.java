@@ -4,7 +4,7 @@ import java.util.Locale;
 
 /**
  * Utility for tracking active rental time progress percentages
- * and remaining duration text.
+ * and remaining duration formatting for campus peer rentals.
  */
 public final class RentalTimeTracker {
 
