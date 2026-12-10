@@ -22,9 +22,64 @@
     <img src="https://img.shields.io/badge/🚀%20EXPLORE%20BORROWBOX-Live%20Demo-111827?style=for-the-badge&labelColor=2563EB" alt="Explore BorrowBox">
   </a>
 
+  <a href="https://raw.githubusercontent.com/tanjeem180hz/BorrowBox/main/BorrowBox.apk">
+    <img src="https://img.shields.io/badge/📥%20DOWNLOAD-Android%20APK-059669?style=for-the-badge&logo=android&logoColor=white" alt="Download APK">
+  </a>
+
 </div>
 
 <br>
+
+## 📱 Download & Update System (Android APK)
+
+You can download, install, and update the official **BorrowBox Android APK** directly on your Android device:
+
+[![Download APK](https://img.shields.io/badge/Download-BorrowBox.apk-059669?style=for-the-badge&logo=android&logoColor=white)](https://raw.githubusercontent.com/tanjeem180hz/BorrowBox/main/BorrowBox.apk)
+[![GitHub Releases](https://img.shields.io/badge/Releases-v1.0.0-2563EB?style=for-the-badge&logo=github&logoColor=white)](https://github.com/tanjeem180hz/BorrowBox/releases/latest)
+
+### 📥 Direct Download Options
+
+| Download Method | Link | Description |
+| :--- | :--- | :--- |
+| **🚀 Direct Raw Link** | [**BorrowBox.apk (Direct)**](https://raw.githubusercontent.com/tanjeem180hz/BorrowBox/main/BorrowBox.apk) | Direct instant HTTPS download from the GitHub repository main branch. |
+| **📦 GitHub Repository Link** | [**BorrowBox.apk (GitHub Raw)**](https://github.com/tanjeem180hz/BorrowBox/raw/main/BorrowBox.apk) | Direct GitHub raw file download. |
+| **🏷️ GitHub Releases** | [**Latest Release (v1.0.0)**](https://github.com/tanjeem180hz/BorrowBox/releases/latest) | Official tagged release notes, changelog, and APK binaries. |
+| **📱 In-App Auto Update** | `Settings` ➔ `App Update` | Direct in-app update trigger inside the BorrowBox settings screen. |
+
+---
+
+### 📋 Technical Specifications
+
+| Parameter | Specification |
+| :--- | :--- |
+| **App Name** | BorrowBox |
+| **Package Name** | `com.borrowbox.app` |
+| **Latest Version** | `v1.0.0` |
+| **Target OS** | Android 7.0+ (API Level 24 – 35) |
+| **Architecture** | Universal (`arm64-v8a`, `armeabi-v7a`, `x86_64`) |
+| **Security** | Official Signed APK · SHA-256 Verified · Zero Telemetry |
+
+---
+
+### 🔒 Step-by-Step Security & Installation Guide
+
+1. **📥 Download APK:** Click [**Download BorrowBox.apk**](https://raw.githubusercontent.com/tanjeem180hz/BorrowBox/main/BorrowBox.apk) to save the `.apk` file to your Android device.
+2. **📂 Open File:** Tap the completed download notification or open the file from your device's **Downloads** folder.
+3. **⚙️ Allow Sideloading (Unknown Sources):**
+   * If Android prompts *"For your security, your phone is not allowed to install unknown apps from this source"*, tap **Settings**.
+   * Toggle **Allow from this source** to **ON**, then tap **Back** and select **Install**.
+4. **🚀 Launch & Grant Permissions:**
+   * Open BorrowBox and log in or create a student account (`@diu.edu.bd`).
+   * Grant optional **Location Permission** for live campus handover map and proximity tracking.
+   * Grant optional **Camera Permission** for QR code handover & return verification.
+5. **🔄 In-App Update System:**
+   * Open the app ➔ Go to `Profile` ➔ `Settings` ➔ Tap **App Update** to check and download the latest release anytime without losing local session data.
+
+---
+
+### 🍏 iPhone / iOS Compatibility Note
+* **Platform Limitation:** Apple iOS operates on a closed architecture and **does not support running native Android `.apk` files**.
+* **How iPhone Users Can Access:** iPhone users can explore the platform features via our [Live Web Demo](https://tanjeem180hz.github.io/BorrowBox/) or by running the project in an Android emulator.
 
 ## 📖 About
 
