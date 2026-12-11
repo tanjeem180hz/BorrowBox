@@ -26,9 +26,19 @@
     <img src="https://img.shields.io/badge/📥%20DOWNLOAD-Android%20APK-059669?style=for-the-badge&logo=android&logoColor=white" alt="Download APK">
   </a>
 
+  <a href="https://drive.google.com/file/d/1fHf-7llLYymKg0rSGzLYfd6ufafMxoBT/view?usp=sharing" target="_blank">
+    <img src="https://img.shields.io/badge/🎬%20WATCH-Video%20Demonstration-DC2626?style=for-the-badge&logo=google-drive&logoColor=white" alt="Video Demonstration">
+  </a>
+
 </div>
 
 <br>
+
+## 🎬 Video Demonstration
+
+Watch the complete app walkthrough and live demonstration:
+
+[![Watch Video Demonstration](https://img.shields.io/badge/Watch-Google%20Drive%20Video%20Demo-DC2626?style=for-the-badge&logo=google-drive&logoColor=white)](https://drive.google.com/file/d/1fHf-7llLYymKg0rSGzLYfd6ufafMxoBT/view?usp=sharing)
 
 ## 📱 Download & Update System (Android APK)
 
